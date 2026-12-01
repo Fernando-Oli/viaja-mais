@@ -3,6 +3,7 @@ import { ErroHttp, naoEncontrado, semPermissao } from "@/lib/http"
 import { limparTextoLivre } from "@/lib/schemas/post"
 import { assinarAvatares, type ClienteDeServico } from "./avatar"
 import { assinarFotos } from "./capa"
+import { interacoesDosPosts, SEM_INTERACOES, type Interacoes } from "./contagens"
 import { perfisMarcadosDosPosts, type PerfilLido, type PessoaNoPost } from "./marcacoes"
 import { buscarPerfilPorUsername } from "./perfil-visto"
 import { fotosGravadas, viagemDaLinha, type ViagemDoPost } from "./posts"
@@ -45,7 +46,7 @@ import { podeVerRede } from "./rede"
 
 type ClienteDaSessao = Pick<SupabaseClient, "from" | "rpc">
 
-export type { PessoaNoPost, ViagemDoPost }
+export type { Interacoes, PessoaNoPost, ViagemDoPost }
 
 /** A autora como o post a mostra: o link do perfil sai do username. */
 export type AutorDoPost = { username: string; full_name: string | null; avatar_url: string | null }
@@ -63,6 +64,8 @@ export type PostVisto = {
   /** A sessão é a autora: só aí a tela oferece editar e excluir. */
   proprio: boolean
   viagem: ViagemDoPost | null
+  /** Total de curtidas, se a sessão curtiu e total de comentários (S08-M-curtir-comentar). */
+  interacoes: Interacoes
 }
 
 /** Um quadrado da grade "Publicações". */
@@ -129,7 +132,8 @@ function legenda(valor: unknown): string | null {
  * Monta o `PostVisto` de cada linha, na ordem recebida — **o único lugar onde
  * ele nasce**. Linha sem autora legível com username fica de fora (quem publica
  * precisa de um, e ele não volta a nulo; é defesa). Lê as marcas de todos os
- * posts numa consulta e assina as fotos e os avatares em lote.
+ * posts numa consulta, as curtidas e os comentários em outra
+ * (`social_interacoes_dos_posts`), e assina as fotos e os avatares em lote.
  */
 export async function montarPostsVistos(
   supabase: ClienteDaSessao,
@@ -156,9 +160,13 @@ export async function montarPostsVistos(
   }
   const listaDePessoas = [...pessoas.values()]
 
-  const [links, avatares] = await Promise.all([
+  const [links, avatares, interacoes] = await Promise.all([
     assinarFotos(criarAdmin, fotosPorPost.flat()),
     assinarAvatares(criarAdmin, listaDePessoas),
+    interacoesDosPosts(
+      supabase,
+      validas.map((linha) => linha.id),
+    ),
   ])
   const avatarDe = new Map(listaDePessoas.map((perfil, i) => [perfil.id, avatares[i]]))
 
@@ -187,6 +195,7 @@ export async function montarPostsVistos(
     updated_at: linha.updated_at,
     proprio: linha.author_id === sessaoId,
     viagem: viagemDaLinha(linha),
+    interacoes: interacoes.get(linha.id) ?? SEM_INTERACOES,
   }))
 }
 

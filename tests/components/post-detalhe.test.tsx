@@ -31,6 +31,7 @@ const COM_FOTOS: PostVisto = {
   updated_at: "2026-11-18T15:00:00Z",
   proprio: false,
   viagem: null,
+  interacoes: { curtidas: 3, curti: false, comentarios: 2 },
 }
 
 const DE_VIAGEM: PostVisto = {
@@ -55,6 +56,24 @@ const DE_VIAGEM: PostVisto = {
 
 type Resposta = { status: number; corpo?: unknown }
 
+const COMENTARIOS = {
+  comentarios: [
+    {
+      id: "c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1",
+      autor: { username: "bia", full_name: "Bia Lima", avatar_url: null },
+      texto: "Que vista!",
+      created_at: "2026-11-18T16:00:00Z",
+      proprio: false,
+      pode_excluir: false,
+    },
+  ],
+  proximo: null,
+}
+
+/**
+ * O servidor da publicação, em fila. A seção de comentários (S08) tem o seu
+ * próprio dublê (`comentarios`), fora da fila e fora das chamadas contadas.
+ */
 function servidor(...respostas: Resposta[]) {
   const fila = [...respostas]
   const fetch = vi.fn((url: string, init?: RequestInit) => {
@@ -63,8 +82,15 @@ function servidor(...respostas: Resposta[]) {
     const r = fila.length > 1 ? fila.shift()! : fila[0]
     return Promise.resolve({ ok: r.status >= 200 && r.status < 300, status: r.status, json: () => Promise.resolve(r.corpo ?? {}) })
   })
-  vi.stubGlobal("fetch", fetch)
-  return fetch
+  const comentarios = vi.fn((url: string, init?: RequestInit) => {
+    void url
+    void init
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(COMENTARIOS) })
+  })
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    url.includes("/comentarios") || url.includes("/curtida") ? comentarios(url, init) : fetch(url, init),
+  )
+  return Object.assign(fetch, { comentarios })
 }
 
 beforeEach(() => {

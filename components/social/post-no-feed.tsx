@@ -1,6 +1,7 @@
 import Link from "next/link"
-import { CalendarDays, ChevronRight, MapPin } from "lucide-react"
+import { CalendarDays, ChevronRight, MapPin, MessageCircle } from "lucide-react"
 import { CapaViagem } from "@/components/brand/capa-viagem"
+import { BotaoCurtir } from "./curtir"
 import { AvatarDaPessoa } from "./marcar-pessoas"
 import { PostCarrossel } from "./post-carrossel"
 import { dataDaPublicacao, nomeDe, periodoDaViagem, type PostVisto } from "./post-detalhe-modelo"
@@ -9,12 +10,14 @@ import { dataDaPublicacao, nomeDe, periodoDaViagem, type PostVisto } from "./pos
  * Uma publicação no feed (S07-M-feed), no visual do detalhe
  * (components/social/post-detalhe.tsx): autora com foto e link ao perfil,
  * carrossel das fotos (ou o grafismo `CapaViagem` no post de viagem sem foto),
- * título e destino da viagem, legenda em até três linhas e a data.
+ * título e destino da viagem, legenda em até três linhas e a data. Abaixo da
+ * foto, o coração (curtir, S08) e o balão com o total de comentários, que
+ * leva ao detalhe na seção "Comentários".
  *
  * O resto — roteiro, lugares, quem foi marcado, editar e excluir — fica no
  * detalhe, aberto por "Ver publicação" (/feed/<id>).
  *
- * @RF09.8 feed de quem segue · @RF09.11 sugestões do feed
+ * @RF09.8 feed de quem segue · @RF09.11 sugestões do feed · @RF10.1 curtir · @RF10.3 comentar
  */
 export function PostNoFeed({ post }: { post: PostVisto }) {
   const { autor, viagem } = post
@@ -64,6 +67,18 @@ export function PostNoFeed({ post }: { post: PostVisto }) {
           </div>
         </CapaViagem>
       ) : null}
+
+      <div className="-my-1 flex items-center gap-1">
+        <BotaoCurtir postId={post.id} inicial={{ curtidas: post.interacoes.curtidas, curti: post.interacoes.curti }} />
+        <Link
+          href={`${detalhe}#comentarios`}
+          aria-label={`Ver ${post.interacoes.comentarios} ${post.interacoes.comentarios === 1 ? "comentário" : "comentários"}`}
+          className="inline-flex h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <MessageCircle className="h-[22px] w-[22px]" aria-hidden />
+          {post.interacoes.comentarios}
+        </Link>
+      </div>
 
       {viagem && (
         <div className="space-y-1">
