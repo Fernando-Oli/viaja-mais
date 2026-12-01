@@ -52,6 +52,20 @@ export type PostVisto = {
   /** A sessão é a autora. */
   proprio: boolean
   viagem: ViagemDoPost | null
+  /** Total de curtidas, se a sessão curtiu e total de comentários (S08-M-curtir-comentar). */
+  interacoes: Interacoes
+}
+
+export type Interacoes = { curtidas: number; curti: boolean; comentarios: number }
+
+/** Um comentário como GET/POST .../comentarios o devolvem. */
+export type ComentarioVisto = {
+  id: string
+  autor: { username: string; full_name: string | null; avatar_url: string | null }
+  texto: string
+  created_at: string
+  proprio: boolean
+  pode_excluir: boolean
 }
 
 /**

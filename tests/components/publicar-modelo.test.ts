@@ -78,6 +78,7 @@ describe("formularioInicial ao gerenciar", () => {
         created_at: "2026-11-19T10:00:00Z",
         updated_at: "2026-11-19T10:00:00Z",
         proprio: true,
+        interacoes: { curtidas: 0, curti: false, comentarios: 0 },
         viagem: {
           title: "Lisboa com a turma",
           destination: "Lisboa, Portugal",

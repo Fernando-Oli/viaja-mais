@@ -28,8 +28,13 @@ import type { SupabaseClient } from "@supabase/supabase-js"
  *   recusa (por viagem ou por post), como o trigger.
  * - **funções**: `pode_ver_rede`, `social_meu_post_da_viagem`,
  *   `social_membros_marcaveis`, `social_recusas_da_viagem`,
- *   `social_recusas_do_post`, `consumir_limite`, `social_feed_seguindo` e
- *   `social_feed_sugestoes`.
+ *   `social_recusas_do_post`, `consumir_limite`, `social_feed_seguindo`,
+ *   `social_feed_sugestoes` e `social_interacoes_dos_posts`.
+ * - **`post_likes` e `post_comments`** (S08-M-curtir-comentar): SELECT e
+ *   INSERT só com a publicação visível; INSERT em nome da sessão (comentário
+ *   exige username e passa pelo CHECK do texto); curtida repetida dá 23505;
+ *   DELETE da própria curtida, e do comentário pela autora dele ou da
+ *   publicação; os dois saem com a publicação.
  *
  * O construtor de consultas aceita o que as libs usam: `select` (com embed de
  * um nível, `alias:tabela!fk(colunas)`), `insert`, `update`, `delete`, `eq`,
@@ -46,6 +51,7 @@ const RELACOES: Record<string, { tabela: string; local: string; remota: string }
   post_tags_tagged_id_fkey: { tabela: "profiles", local: "tagged_id", remota: "id" },
   post_tags_author_id_fkey: { tabela: "profiles", local: "author_id", remota: "id" },
   post_tags_post_id_fkey: { tabela: "posts", local: "post_id", remota: "id" },
+  post_comments_author_id_fkey: { tabela: "profiles", local: "author_id", remota: "id" },
 }
 
 const ILEGIVEIS: Record<string, string[]> = {
@@ -118,6 +124,8 @@ export class BancoFalso {
   selectDePostsSemPolicy = false
   /** Simula as policies de UPDATE/DELETE de `posts` erradas: prova o filtro `author_id` da lib. */
   escritaEmPostsSemPolicy = false
+  /** Simula a policy de DELETE de `post_comments` errada (deixa apagar tudo): prova a conferência da lib. */
+  exclusaoDeComentarioSemPolicy = false
   /** Chamado antes de cada consulta: simula outra aba mexendo no banco no meio da rota. */
   antesDe: ((tabela: string, operacao: string) => void) | null = null
   /** O que `consumir_limite` responde. */
@@ -135,7 +143,7 @@ export class BancoFalso {
   }
 
   reiniciar() {
-    this.tabelas = { profiles: [], posts: [], post_tags: [], post_tag_recusas: [] }
+    this.tabelas = { profiles: [], posts: [], post_tags: [], post_tag_recusas: [], post_likes: [], post_comments: [] }
     this.sessao = null
     this.segue.clear()
     this.membros.clear()
@@ -143,6 +151,7 @@ export class BancoFalso {
     this.antesDe = null
     this.selectDePostsSemPolicy = false
     this.escritaEmPostsSemPolicy = false
+    this.exclusaoDeComentarioSemPolicy = false
     this.consultas = []
     this.rpcs = []
     this.limite = { permitido: true, retry_after: 0 }
@@ -215,7 +224,14 @@ export class BancoFalso {
       return !!post && this.podeVerRede(post.author_id)
     }
     if (tabela === "post_tag_recusas") return linha.tagged_id === this.sessao
+    if (tabela === "post_likes" || tabela === "post_comments") return this.postVisivel(linha.post_id)
     return true
+  }
+
+  /** A publicação existe para a sessão: a policy de SELECT de `posts`, que as de curtida e comentário consultam. */
+  postVisivel(postId: unknown): boolean {
+    const post = this.tabelas.posts.find((p) => p.id === postId)
+    return !!post && this.podeVerRede(post.author_id)
   }
 
   private recusado(post: Linha, marcado: unknown): boolean {
@@ -369,6 +385,8 @@ export class BancoFalso {
       }
     }
     if (tabela === "post_tags") return { created_at: this.momento(), ...valores }
+    if (tabela === "post_likes") return { created_at: this.momento(), ...valores }
+    if (tabela === "post_comments") return { id: randomUUID(), created_at: this.momento(), ...valores }
     return { ...valores }
   }
 
@@ -386,12 +404,34 @@ export class BancoFalso {
       const repetida = this.tabelas.post_tags.some((t) => t.post_id === valores.post_id && t.tagged_id === valores.tagged_id)
       return repetida ? REPETIDA : null
     }
+    if (tabela === "post_likes") {
+      if (valores.user_id !== this.sessao || !this.postVisivel(valores.post_id)) return SEM_PRIVILEGIO
+      const repetida = this.tabelas.post_likes.some((l) => l.post_id === valores.post_id && l.user_id === valores.user_id)
+      return repetida ? REPETIDA : null
+    }
+    if (tabela === "post_comments") {
+      if (valores.author_id !== this.sessao || !this.postVisivel(valores.post_id) || !this.perfil(this.sessao)?.username) {
+        return SEM_PRIVILEGIO
+      }
+      // post_comments_body_check
+      const corpo = typeof valores.body === "string" ? valores.body : ""
+      if (corpo.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "") === "" || [...corpo].length > 500) {
+        return { code: "23514", message: "violates check constraint post_comments_body_check" }
+      }
+      return null
+    }
     return SEM_PRIVILEGIO
   }
 
   private podeAlterar(tabela: string, linha: Linha): boolean {
     if (tabela === "posts") return this.escritaEmPostsSemPolicy || linha.author_id === this.sessao
     if (tabela === "post_tags") return linha.tagged_id === this.sessao || linha.author_id === this.sessao
+    if (tabela === "post_likes") return linha.user_id === this.sessao
+    if (tabela === "post_comments") {
+      if (this.exclusaoDeComentarioSemPolicy) return true
+      const post = this.tabelas.posts.find((p) => p.id === linha.post_id)
+      return linha.author_id === this.sessao || post?.author_id === this.sessao
+    }
     return false
   }
 
@@ -400,6 +440,8 @@ export class BancoFalso {
     if (tabela === "posts") {
       this.tabelas.post_tags = this.tabelas.post_tags.filter((t) => t.post_id !== linha.id)
       this.tabelas.post_tag_recusas = this.tabelas.post_tag_recusas.filter((r) => r.post_id !== linha.id)
+      this.tabelas.post_likes = this.tabelas.post_likes.filter((l) => l.post_id !== linha.id)
+      this.tabelas.post_comments = this.tabelas.post_comments.filter((c) => c.post_id !== linha.id)
     }
     if (tabela === "post_tags" && linha.tagged_id === this.sessao) {
       // O trigger: a própria pessoa removeu a marca.
@@ -454,6 +496,20 @@ export class BancoFalso {
       }
       case "consumir_limite":
         return { data: [this.limite], error: null }
+      case "social_interacoes_dos_posts": {
+        const ids = ((args.ids as unknown[]) ?? []).slice(0, 50)
+        return {
+          data: this.tabelas.posts
+            .filter((p) => ids.includes(p.id) && this.podeVerRede(p.author_id))
+            .map((p) => ({
+              post_id: p.id,
+              curtidas: this.tabelas.post_likes.filter((l) => l.post_id === p.id).length,
+              curti: this.tabelas.post_likes.some((l) => l.post_id === p.id && l.user_id === this.sessao),
+              comentarios: this.tabelas.post_comments.filter((c) => c.post_id === p.id).length,
+            })),
+          error: null,
+        }
+      }
       case "social_feed_seguindo":
       case "social_feed_sugestoes":
         return { data: this.feed(nome === "social_feed_seguindo", args), error: null }
@@ -695,7 +751,7 @@ export async function conferirResposta(resposta: Response) {
 }
 
 /** As chaves exatas do `PostVisto`. */
-export const CHAVES_POST_VISTO = ["autor", "caption", "created_at", "fotos", "id", "marcados", "proprio", "updated_at", "viagem"]
+export const CHAVES_POST_VISTO = ["autor", "caption", "created_at", "fotos", "id", "interacoes", "marcados", "proprio", "updated_at", "viagem"]
 export const CHAVES_PESSOA = ["avatar_url", "full_name", "id", "username"]
 export const CHAVES_AUTOR = ["avatar_url", "full_name", "username"]
 export const CHAVES_VIAGEM = ["destination", "end_date", "items", "places", "start_date", "title"]

@@ -3,11 +3,13 @@
 import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CalendarDays, Loader2, MapPin, Pencil, Trash2 } from "lucide-react"
+import { CalendarDays, Loader2, MapPin, MessageCircle, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import ConfirmModal from "@/components/ui/confirm-modal"
 import { CapaViagem } from "@/components/brand/capa-viagem"
 import { useToast } from "@/hooks/use-toast"
+import { Comentarios } from "./comentarios"
+import { BotaoCurtir } from "./curtir"
 import { AvatarDaPessoa } from "./marcar-pessoas"
 import { PostCarrossel } from "./post-carrossel"
 import { EditarPostDialogo } from "./post-detalhe-editar"
@@ -43,7 +45,12 @@ import {
  * existe" e para "você não pode ver"; a tela diz só "Esta publicação não está
  * disponível", sem distinguir.
  *
+ * Abaixo da foto, o coração (curtir) e o total de comentários; abaixo da
+ * publicação, a seção "Comentários" (components/social/comentarios.tsx), que
+ * mantém o total em dia (S08-M-curtir-comentar).
+ *
  * @RF09.17 detalhe do post · @RF09.15 post com fotos — excluir e editar
+ * @RF10.1 curtir · @RF10.3 comentar · @RF10.4 excluir o comentário
  */
 
 type Estado =
@@ -220,6 +227,18 @@ export function PostDetalhe({ postId }: { postId: string }) {
           </CapaViagem>
         ) : null}
 
+        <div className="-my-1 flex items-center gap-1">
+          <BotaoCurtir postId={post.id} inicial={{ curtidas: post.interacoes.curtidas, curti: post.interacoes.curti }} />
+          <a
+            href="#comentarios"
+            aria-label={`Ver ${post.interacoes.comentarios} ${post.interacoes.comentarios === 1 ? "comentário" : "comentários"}`}
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <MessageCircle className="h-[22px] w-[22px]" aria-hidden />
+            {post.interacoes.comentarios}
+          </a>
+        </div>
+
         {viagem && <CabecalhoDaViagem viagem={viagem} />}
 
         {post.caption && (
@@ -255,6 +274,29 @@ export function PostDetalhe({ postId }: { postId: string }) {
 
         {viagem && <CopiaDaViagem viagem={viagem} />}
       </article>
+
+      <div className="mt-5">
+        <Comentarios
+          postId={post.id}
+          total={post.interacoes.comentarios}
+          aoMudarTotal={(diferenca) =>
+            setEstado((antes) =>
+              antes.tipo === "pronto"
+                ? {
+                    ...antes,
+                    post: {
+                      ...antes.post,
+                      interacoes: {
+                        ...antes.post.interacoes,
+                        comentarios: Math.max(0, antes.post.interacoes.comentarios + diferenca),
+                      },
+                    },
+                  }
+                : antes,
+            )
+          }
+        />
+      </div>
 
       <ConfirmModal
         open={confirmarExclusao}
