@@ -28,7 +28,7 @@ import { codificarCursor } from "@/lib/social/post"
  * isolamento — a publicação da Eva não aparece em seção nenhuma, nem com a
  * policy de SELECT de `posts` desligada.
  *
- * @RF09.8 feed de quem segue · @RF09.11 sugestões do feed
+ * @RF09.8 feed de quem segue · @RF09.11 sugestões do feed · @RNF07.2 feed paginado por cursor
  */
 
 vi.mock("@/lib/supabase/server", async () => {

@@ -24,9 +24,9 @@ end split
 :Volta à barra\nde navegação;
 
 split
-  :Feed\n(lista em prévia);
+  :Feed: quem você segue\ne sugestões;
   :Criar publicação;
-  :Publicação\n(/feed/[postId]);
+  :Publicação, curtidas\ne comentários\n(/feed/[postId]);
 split again
   :Pesquisar pessoas\n(/pesquisar);
   :Perfil de outro viajante\n(/u/[username]);

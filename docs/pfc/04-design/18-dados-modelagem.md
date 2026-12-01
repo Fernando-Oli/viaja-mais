@@ -2,7 +2,7 @@
 
 ### 18.1 Modelo de Dados
 
-O modelo corresponde ao schema versionado nas 22 migrations de `supabase/migrations/`, aplicáveis em base limpa, e aos tipos gerados em `types/database.ts`. São 18 tabelas no esquema `public`, apresentadas em duas figuras: viagem e financeiro (Figura 18.1) e rede social e plataforma (Figura 18.2).
+O modelo corresponde ao schema versionado nas 24 migrations de `supabase/migrations/`, aplicáveis em base limpa, e aos tipos gerados em `types/database.ts`. São 20 tabelas no esquema `public`, apresentadas em duas figuras: viagem e financeiro (Figura 18.1) e rede social e plataforma (Figura 18.2).
 
 Em cada entidade mostramos a chave primária, as chaves estrangeiras e os atributos que explicam as regras de negócio; os demais estão nas migrations. As linhas usam a notação de pé de galinha: o traço duplo indica "exatamente um", e o círculo com o pé, "zero ou muitos".
 
@@ -40,6 +40,8 @@ A tabela `posts` substituiu `trip_posts` em 18/11/2026, quando a publicação de
 
 As marcações ficam em `post_tags`, com chave composta por post e pessoa marcada e sem permitir marcar a si mesmo; a coluna `author_id`, que repete o autor do post, não tem linha própria na figura. Quando alguém remove uma marca, o gatilho grava a recusa em `post_tag_recusas`, única por autor e pessoa. A recusa sobrevive ao post e à viagem (`on delete set null`): se morresse com eles, o autor a apagaria apagando o próprio post. As linhas tracejadas que chegam a essa tabela representam essas duas chaves opcionais.
 
+As curtidas ficam em `post_likes`, com chave composta por publicação e pessoa, o que impede curtir duas vezes. Os comentários ficam em `post_comments`, com texto de 1 a 500 caracteres conferido por `CHECK`. As duas tabelas saem em cascata com a publicação e com a conta, e não aceitam atualização: curtida liga e desliga, comentário se escreve e se exclui.
+
 Duas tabelas são da plataforma e não têm acesso pela aplicação. `fotos_a_remover` é uma fila preenchida por gatilho quando um post sai do banco; o servidor a esvazia removendo os arquivos do Storage. `rate_limits` conta requisições por usuário e regra, em janela fixa, e só a função `consumir_limite` escreve nela.
 
 Duas decisões valem para todo o modelo. As chaves primárias são UUID gerados pelo banco, o que evita expor contagem de registros em endereços. E toda chave estrangeira tem índice: a migration de 13/11/2026 criou os 15 que faltavam nas tabelas herdadas, e o teste `tests/rls/15-indices.test.ts` falha se uma chave nova chegar sem índice (seção 19.2).
@@ -52,7 +54,7 @@ A estrutura do banco é tratada como código. Cada alteração é uma migration 
 
 A leitura pode ocorrer nos componentes renderizados no servidor, com o cliente da sessão do usuário, sujeito à RLS. A escrita passa sempre por um route handler em `app/api/`, que confere a sessão, chama `exigirMembro` ou `exigirDono` quando a rota toca uma viagem, valida o corpo com um esquema zod e copia os campos validados um a um, sem espalhar o corpo da requisição (seção 22).
 
-Sobre esse caminho atua a RLS do próprio banco, segunda linha de defesa. As 18 tabelas têm RLS habilitada e políticas escritas por extenso, conferidas pelo teste `tests/rls/00-estrutura.test.ts`. As políticas usam funções auxiliares: `is_trip_member`, `is_trip_owner` e `can_access_trip` para viagens; `pode_acessar_despesa` e `pode_editar_despesa` para o rateio; `pode_ver_rede` e `social_pode_marcar` para a rede social.
+Sobre esse caminho atua a RLS do próprio banco, segunda linha de defesa. As 20 tabelas têm RLS habilitada e políticas escritas por extenso, conferidas pelo teste `tests/rls/00-estrutura.test.ts`. As políticas usam funções auxiliares: `is_trip_member`, `is_trip_owner` e `can_access_trip` para viagens; `pode_acessar_despesa` e `pode_editar_despesa` para o rateio; `pode_ver_rede` e `social_pode_marcar` para a rede social.
 
 Permissões por coluna completam as políticas: a política limita qual linha, a permissão limita quais colunas. Em `posts`, por exemplo, a coluna `trip_id` não pode ser lida pelos usuários, porque dois posts com a mesma viagem revelariam quem viajou junto.
 
@@ -76,6 +78,8 @@ A chave de serviço, que ignora a RLS, fica em `lib/supabase/admin.ts` e é usad
 | `posts` | Publicações | Conforme a visibilidade do autor | Autor |
 | `post_tags` | Marcações | Marcado, autor e quem vê a rede do marcado | Autor marca; marcado remove |
 | `post_tag_recusas` | Marcas recusadas | Autor e marcado | Só o gatilho de `post_tags` |
+| `post_likes` | Curtidas | Quem vê a publicação | A própria pessoa curte e remove |
+| `post_comments` | Comentários | Quem vê a publicação | Quem vê comenta; autor do comentário ou da publicação exclui |
 | `fotos_a_remover` | Fila de arquivos a apagar | Chave de serviço | Gatilho de `posts` |
 | `rate_limits` | Limite de requisições | Ninguém pela aplicação | Função `consumir_limite` |
 

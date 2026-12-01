@@ -156,7 +156,7 @@ O número mais importante da cobertura é o de `lib/finance/`, com 100% das linh
 
 A ligação é feita por marcação no código. Todo requisito implementado leva uma tag no formato `@RF03.2` em comentário, no arquivo que o implementa e no teste que o verifica. O script `scripts/pfc/rastreabilidade.mjs` cruza as tags com o catálogo das seções 14 e 15 e gera a matriz em `docs/pfc/rastreabilidade.md`.
 
-Em 25/11/2026, o catálogo tem 140 requisitos, 84 com implementação marcada e 88 com teste marcado.
+Em 01/12/2026, o catálogo tem 140 requisitos, 91 com implementação marcada e 95 com teste marcado.
 
 | Grupo | No catálogo | Marcados no código | Com teste |
 |---|---|---|---|
@@ -168,17 +168,17 @@ Em 25/11/2026, o catálogo tem 140 requisitos, 84 com implementação marcada e 
 | RF06 Controle financeiro | 13 | 8 | 8 |
 | RF07 Reservas | 7 | 7 | 4 |
 | RF08 Lugares | 6 | 5 | 4 |
-| RF09 Rede social | 17 | 15 | 15 |
-| RF10 Interação social | 4 | 0 | 0 |
+| RF09 Rede social | 17 | 17 | 17 |
+| RF10 Interação social | 4 | 4 | 4 |
 | RF11 Avaliações de lugares | 3 | 3 | 3 |
 | RF12 IA de roteiros | 3 | 3 | 3 |
 | RF13 Notificações | 4 | 2 | 1 |
-| RNF01 a RNF08 | 43 | 14 | 17 |
-| **Total** | **140** | **84** | **88** |
+| RNF01 a RNF08 | 43 | 15 | 18 |
+| **Total** | **140** | **91** | **95** |
 
 A diferença entre as duas últimas colunas mostra onde há código sem teste próprio. Exemplos: os tipos de reserva hotel, carro e atividade (RF07.2 a RF07.4), que a rota aceita, mas só o voo é testado; e a busca de lugares do Google (RF08.1), que depende de chave real. Em RF01, RF04 e nos não funcionais o número de testes supera o de código, porque requisitos como a sessão (RF01.5) e o uso em celular (RNF03.1) são provados por teste sem um arquivo de implementação único.
 
-O comando `npm run pfc:rastreabilidade:check` roda em todo PR. Ele falha quando uma tag cita requisito que não existe no catálogo. Falha também quando um requisito marcado como "Implementado" não tem teste. Até 22/11/2026 o catálogo usava o rótulo "Existente", que o script não reconhecia, e essa segunda regra não conferia nada. Com o rótulo "Implementado", os 66 requisitos com esse status, 57 funcionais e 9 não funcionais, têm teste marcado.
+O comando `npm run pfc:rastreabilidade:check` roda em todo PR. Ele falha quando uma tag cita requisito que não existe no catálogo. Falha também quando um requisito marcado como "Implementado" não tem teste. Até 22/11/2026 o catálogo usava o rótulo "Existente", que o script não reconhecia, e essa segunda regra não conferia nada. Com o rótulo "Implementado", os 73 requisitos com esse status, 63 funcionais e 10 não funcionais, têm teste marcado.
 
 Para cada funcionalidade com tela, a ligação vai do requisito à rota e à interface. Alguns exemplos:
 
@@ -189,6 +189,8 @@ Para cada funcionalidade com tela, a ligação vai do requisito à rota e à int
 | RF06.9, RF06.10 | Rateio da despesa | `tests/lib/expenses-route.test.ts` | `e2e/rateio-despesa.spec.ts` |
 | RF06.13 | Acerto de contas | `tests/api/acerto-transferencias-route.test.ts` | `e2e/acerto-transferencias.spec.ts` |
 | RF09.15 | Publicação com fotos | `tests/api/social-posts-criar-route.test.ts` | `e2e/posts.spec.ts` |
+| RF09.8, RF09.11 | Feed e sugestões | `tests/api/social-feed-route.test.ts` | `e2e/feed.spec.ts` |
+| RF10.1 a RF10.4 | Curtir e comentar | `tests/api/social-curtidas-route.test.ts`, `tests/api/social-comentarios-route.test.ts` | `e2e/curtir-comentar.spec.ts` |
 | RF11.1 a RF11.3 | Avaliar lugar | `tests/api/place-reviews-route.test.ts` | `e2e/avaliacoes.spec.ts` |
 
 Além dos testes por funcionalidade, `e2e/jornada-completa.spec.ts` encadeia as telas na ordem em que uma pessoa nova as usa: cadastro, criação da viagem, atividade, lugar visitado, reserva e abertura da publicação. Os testes isolados provam cada tela; a jornada prova que elas funcionam juntas para quem não tem dado prévio.

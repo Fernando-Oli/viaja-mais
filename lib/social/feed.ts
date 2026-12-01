@@ -30,7 +30,7 @@ import {
  * o id do último post mostrado. Pede-se um a mais que a página para saber se
  * há próxima sem uma segunda ida ao banco.
  *
- * @RF09.8 feed de quem segue · @RF09.11 sugestões do feed
+ * @RF09.8 feed de quem segue · @RF09.11 sugestões do feed · @RNF07.2 feed paginado por cursor
  */
 
 type ClienteDaSessao = Pick<SupabaseClient, "from" | "rpc">

@@ -4,7 +4,7 @@ Os requisitos estão agrupados por domínio, em tabelas de RF01 a RF13. Os ident
 
 ### 14.1 Critério de status
 
-O status registra o estado verificado no repositório em 25/11/2026, e não intenção. O critério vale para todos os grupos:
+O status registra o estado verificado no repositório em 01/12/2026, e não intenção. O critério vale para todos os grupos:
 
 | Status | Critério |
 |---|---|
@@ -14,7 +14,7 @@ O status registra o estado verificado no repositório em 25/11/2026, e não inte
 
 A integração contínua confere o primeiro critério: o processo falha se um requisito marcado como implementado não tiver teste vinculado. Ela não confere se o teste exercita o comportamento descrito; isso foi feito na conferência de 22/11/2026, requisito a requisito.
 
-Na conferência, quando o requisito é uma ação do usuário e a tela existe sem teste que a exercite, o status passou a parcial, critério que o catálogo já aplicava ao RF03.3 e ao RF03.4. Sete requisitos mudaram: RF01.2, RF01.7, RF01.8, RF02.3, RF04.7, RF04.8 e RF09.7. Em 25/11/2026, 57 dos 97 requisitos funcionais estão implementados, 30 parciais e 10 não iniciados.
+Na conferência, quando o requisito é uma ação do usuário e a tela existe sem teste que a exercite, o status passou a parcial, critério que o catálogo já aplicava ao RF03.3 e ao RF03.4. Sete requisitos mudaram: RF01.2, RF01.7, RF01.8, RF02.3, RF04.7, RF04.8 e RF09.7. Em 01/12/2026, com o feed (RF09.8 e RF09.11) e as curtidas e os comentários (RF10.1 a RF10.4), 63 dos 97 requisitos funcionais estão implementados, 30 parciais e 4 não iniciados.
 
 ### 14.2 Autenticação e Acesso (RF01)
 
@@ -196,10 +196,10 @@ Na conferência, quando o requisito é uma ação do usuário e a tela existe se
 | RF09.5 | O usuário deve poder deixar de seguir, ou cancelar uma solicitação ainda pendente | Implementado | Média | RNE-030 |
 | RF09.6 | O usuário deve poder visualizar a lista de quem segue e de quem o segue | Implementado | Média | RNE-028, RNE-031 |
 | RF09.7 | O usuário deve poder publicar uma viagem no feed | Parcial | Alta | RNE-023, RNE-028, RNE-032, RNE-044 |
-| RF09.8 | O usuário deve poder ver no feed as publicações de quem segue, com acesso concedido | Não iniciado | Alta | RNE-033 |
+| RF09.8 | O usuário deve poder ver no feed as publicações de quem segue, com acesso concedido | Implementado | Alta | RNE-033 |
 | RF09.9 | O usuário deve poder remover um seguidor do próprio perfil, público ou privado | Implementado | Média | RNE-030 |
 | RF09.10 | O usuário deve poder buscar outros usuários por nome ou username | Implementado | Alta | RNE-037 |
-| RF09.11 | O usuário deve ver no feed sugestões de publicações públicas de perfis que ainda não segue | Não iniciado | Média | RNE-033 |
+| RF09.11 | O usuário deve ver no feed sugestões de publicações públicas de perfis que ainda não segue | Implementado | Média | RNE-033 |
 | RF09.12 | O usuário deve poder ver, reabrir e apagar o histórico dos perfis que abriu pela pesquisa | Implementado | Média | RNE-036 |
 | RF09.13 | O autor de uma publicação deve poder marcar nela outros usuários que tenham nome de usuário | Implementado | Média | RNE-028, RNE-034, RNE-035 |
 | RF09.14 | O usuário marcado deve poder ver, na aba Marcações do próprio perfil, as publicações em que foi marcado e remover a própria marcação | Implementado | Média | RNE-034, RNE-035 |
@@ -207,13 +207,13 @@ Na conferência, quando o requisito é uma ação do usuário e a tela existe se
 | RF09.16 | O usuário deve ver, na aba Publicações de um perfil que pode ver, a grade das publicações desse perfil | Implementado | Alta | RNE-033 |
 | RF09.17 | O usuário deve poder abrir uma publicação que pode ver e, se for o autor, excluí-la | Implementado | Alta | RNE-033 |
 
-**Detalhamento:** 14 dos 17 requisitos do grupo têm rota, tela e testes de rota, de isolamento entre usuários e ponta a ponta; o RF09.7 tem rota e testes, sem a tela exercitada. As regras de visibilidade estão na seção 13.4; aqui ficam as decisões de comportamento.
+**Detalhamento:** 16 dos 17 requisitos do grupo têm rota, tela e testes de rota, de isolamento entre usuários e ponta a ponta; o RF09.7 tem rota e testes, sem a tela exercitada. As regras de visibilidade estão na seção 13.4; aqui ficam as decisões de comportamento.
 
 - **RF09.1 a RF09.5** — Repetir o pedido de seguir não cria um segundo vínculo, e qualquer das duas partes desfaz o vínculo.
 - **RF09.6 e RF09.9** — As listas abrem pelos contadores do perfil e mostram cada pessoa com os mesmos dados da busca, sem identificador interno nem data do vínculo.
 - **RF09.7 e RF09.15** — Publicação é um conceito único: fotos, legenda e marcações. A publicação de viagem leva, além disso, uma cópia da viagem, que não muda quando a viagem é editada. As fotos são reprocessadas no servidor antes de publicadas.
-- **RF09.7** — Parcial desde a conferência. Implementação: rotas `app/api/social/viagens/[tripId]/post` e `post/fotos` e diálogo `components/social/publicar-viagem.tsx`. Teste: `tests/api/social-post-route.test.ts` e `tests/rls/12-trip-posts.test.ts`; o ponta a ponta da jornada só abre o diálogo. Motivo: a publicação pela tela não é exercitada, e o feed ainda é prévia (RF09.8).
-- **RF09.8 e RF09.11** — O feed ainda é tela de prévia com dados de exemplo: nem as publicações de quem se segue nem as sugestões foram implementadas.
+- **RF09.7** — Parcial desde a conferência. Implementação: rotas `app/api/social/viagens/[tripId]/post` e `post/fotos` e diálogo `components/social/publicar-viagem.tsx`. Teste: `tests/api/social-post-route.test.ts` e `tests/rls/12-trip-posts.test.ts`; o ponta a ponta da jornada só abre o diálogo. Motivo: a publicação pela tela não é exercitada.
+- **RF09.8 e RF09.11** — O feed mostra primeiro as publicações da própria pessoa e de quem ela segue com vínculo aceito. Quando acabam, ou se ela ainda não segue ninguém, vêm as sugestões: publicações de perfis públicos que ela não segue. As duas listas paginam por cursor, 12 publicações por vez, e perfil privado nunca aparece nas sugestões. Implementação: `app/api/social/feed/route.ts`, `lib/social/feed.ts`, as funções `social_feed_seguindo` e `social_feed_sugestoes` e `components/social/feed.tsx`. Teste: `tests/api/social-feed-route.test.ts`, `tests/rls/18-feed.test.ts` e `e2e/feed.spec.ts`.
 - **RF09.10 e RF09.12** — A busca exige sessão e encontra também perfis privados. O histórico acompanha a conta em qualquer dispositivo e pode ser apagado entrada a entrada ou por inteiro.
 - **RF09.13 e RF09.14** — Os participantes da viagem aparecem como sugestão de marcação. A marcação permanece se a pessoa sai da viagem e é apagada com a publicação; a restrição para perfis privados entrou após a revisão de segurança de 22/11/2026.
 - **RF09.16 e RF09.17** — A grade não distingue publicações de viagem das demais, e o detalhe só abre a quem pode ver a publicação.
@@ -222,14 +222,16 @@ Na conferência, quando o requisito é uma ação do usuário e a tela existe se
 
 | ID | Descrição | Status | Prioridade | Regras |
 |---|---|---|---|---|
-| RF10.1 | O usuário deve poder curtir uma publicação | Não iniciado | Média | — |
-| RF10.2 | O usuário deve poder remover a própria curtida | Não iniciado | Baixa | RNE-024 |
-| RF10.3 | O usuário deve poder comentar em uma publicação | Não iniciado | Baixa | — |
-| RF10.4 | O usuário deve poder excluir o próprio comentário | Não iniciado | Baixa | RNE-024 |
+| RF10.1 | O usuário deve poder curtir uma publicação | Implementado | Média | RNE-033 |
+| RF10.2 | O usuário deve poder remover a própria curtida | Implementado | Baixa | RNE-024 |
+| RF10.3 | O usuário deve poder comentar em uma publicação | Implementado | Baixa | RNE-033 |
+| RF10.4 | O usuário deve poder excluir o próprio comentário | Implementado | Baixa | RNE-024 |
 
 **Detalhamento:**
 
-- **RF10.1 a RF10.4** — Curtidas e comentários não têm tabela, rota nem tela; os botões existem apenas na prévia do feed. O grupo faz parte da linha de corte do semestre, o que explica a prioridade reduzida.
+- **RF10.1 e RF10.2** — O coração fica no cartão do feed e no detalhe da publicação. Curtir de novo não duplica, e remover sem ter curtido não é erro. A tela muda na hora e volta atrás se o servidor recusar.
+- **RF10.3 e RF10.4** — O comentário tem de 1 a 500 caracteres, exige nome de usuário e aparece do mais recente para o mais antigo. Quem escreveu exclui o próprio, e a autora da publicação exclui qualquer comentário feito nela (RNE-024). Não há edição.
+- **RF10.1 a RF10.4** — Implementação: as rotas `app/api/social/posts/[postId]/curtida`, `.../comentarios` e `.../comentarios/[comentarioId]`, `lib/social/interacoes.ts`, as tabelas `post_likes` e `post_comments` e os componentes `curtir.tsx` e `comentarios.tsx`. Teste: `tests/api/social-curtidas-route.test.ts`, `tests/api/social-comentarios-route.test.ts`, `tests/rls/19-curtidas-comentarios.test.ts` e `e2e/curtir-comentar.spec.ts`. A prioridade reduzida vem da linha de corte do semestre; o grupo foi implementado em 01/12.
 
 ### 14.12 Avaliações de Lugares (RF11)
 

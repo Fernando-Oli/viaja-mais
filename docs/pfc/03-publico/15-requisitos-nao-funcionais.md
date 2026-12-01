@@ -13,7 +13,7 @@ Valem os status definidos na seção 14.1, com um acréscimo próprio dos requis
 | Parcial | Satisfeito em parte do sistema, ou verificado só em parte |
 | Não iniciado | Sem implementação nem medição |
 
-Na conferência de 22/11/2026, cada requisito implementado foi confrontado com o teste vinculado, e cada atendido, com a configuração, as migrações, a esteira ou o registro de medição correspondente. Quando a evidência cobre só parte do enunciado, o status passou a parcial: RNF02.5, RNF04.2, RNF05.3 e RNF06.4. Em 25/11/2026, 9 dos 43 requisitos não funcionais estão implementados, 16 atendidos, 13 parciais e 5 não iniciados.
+Na conferência de 22/11/2026, cada requisito implementado foi confrontado com o teste vinculado, e cada atendido, com a configuração, as migrações, a esteira ou o registro de medição correspondente. Quando a evidência cobre só parte do enunciado, o status passou a parcial: RNF02.5, RNF04.2, RNF05.3 e RNF06.4. Em 01/12/2026, 10 dos 43 requisitos não funcionais estão implementados, 16 atendidos, 14 parciais e 3 não iniciados.
 
 ### 15.2 Desempenho (RNF01)
 
@@ -115,8 +115,8 @@ Na conferência de 22/11/2026, cada requisito implementado foi confrontado com o
 
 - **RNF05.1** — O modo estrito está ligado na configuração do TypeScript, e a integração contínua verifica os tipos em todo pull request.
 - **RNF05.2** — Diálogos e campos vêm da biblioteca de componentes, e um único modal de confirmação substituiu as caixas nativas do navegador.
-- **RNF05.3** — Parcial desde a conferência. A matriz de rastreabilidade é gerada a partir das marcações e conferida em todo pull request; hoje, 140 requisitos estão no catálogo, 84 marcados no código e 88 com teste. Motivo: o verificador exige só a marcação no teste, e RF01.3 a RF01.6, RF04.5, RF04.9, RNF01.5, RNF02.10 e RNF03.1, implementados, não têm marcação no código.
-- **RNF05.4** — O corte de 70% nas quatro métricas, configurado na atividade S10-A-cobertura, reprova o pull request quando não é atingido; a seção 20.4 registra como esse bloqueio foi verificado. Na execução de 25/11/2026, a cobertura foi de 98,35% das linhas, 96,21% das instruções, 91,44% dos desvios e 97,24% das funções, medida sobre `lib/` e `app/api/`; as telas são verificadas pelos testes ponta a ponta, que não entram nessa conta.
+- **RNF05.3** — Parcial desde a conferência. A matriz de rastreabilidade é gerada a partir das marcações e conferida em todo pull request; hoje, 140 requisitos estão no catálogo, 91 marcados no código e 95 com teste. Motivo: o verificador exige só a marcação no teste, e RF01.3 a RF01.6, RF04.5, RF04.9, RNF01.5, RNF02.10 e RNF03.1, implementados, não têm marcação no código.
+- **RNF05.4** — O corte de 70% nas quatro métricas, configurado na atividade S10-A-cobertura, reprova o pull request quando não é atingido; a seção 20.4 registra como esse bloqueio foi verificado. Na execução de 01/12/2026, a cobertura foi de 98,45% das linhas, 96,32% das instruções, 91,44% dos desvios e 97,42% das funções, medida sobre `lib/` e `app/api/`; as telas são verificadas pelos testes ponta a ponta, que não entram nessa conta.
 - **RNF05.5** — Os erros são registrados no console, sem estrutura.
 
 ### 15.7 Escalabilidade (RNF06)
@@ -137,15 +137,16 @@ Na conferência de 22/11/2026, cada requisito implementado foi confrontado com o
 
 | ID | Descrição | Status | Prioridade |
 |---|---|---|---|
-| RNF07.1 | O feed deve carregar a primeira página (20 publicações) em menos de 2 segundos no percentil 95 | Não iniciado | Alta |
-| RNF07.2 | O feed deve paginar por cursor, sem carregar todas as publicações de uma vez | Não iniciado | Alta |
+| RNF07.1 | O feed deve carregar a primeira página (20 publicações) em menos de 2 segundos no percentil 95 | Parcial | Alta |
+| RNF07.2 | O feed deve paginar por cursor, sem carregar todas as publicações de uma vez | Implementado | Alta |
 | RNF07.3 | A geração de roteiro por IA deve responder em até 15 segundos, ou informar erro claro ao usuário | Atendido | Média |
 | RNF07.4 | A geração de roteiro deve ser limitada a no máximo 10 requisições por usuário por hora | Parcial | Alta |
 | RNF07.5 | A central de notificações deve carregar as 20 mais recentes em menos de 2 segundos no percentil 95, e o contador de não-lidas deve ser calculado em menos de 500 milissegundos | Não iniciado | Média |
 
 **Detalhamento:**
 
-- **RNF07.1 e RNF07.2** — Acompanham o feed (RF09.8), que ainda é prévia. A grade de publicações de um perfil já pagina por cursor, e é o modelo previsto para o feed.
+- **RNF07.1** — Parcial. O feed existe, mas a primeira página traz 12 publicações, como a grade do perfil, e não 20, e o tempo de carga não foi medido.
+- **RNF07.2** — O feed pagina por cursor `(created_at, id)` nas duas seções, e o banco devolve no máximo 50 linhas por chamada. A prova está em `tests/api/social-feed-route.test.ts`, com 26 publicações lidas em 3 páginas sem repetir nem pular, e em `tests/rls/18-feed.test.ts`.
 - **RNF07.3** — A rota corta a espera pelo provedor em 15 segundos contados desde a chegada do pedido, com até quatro tentativas de no máximo 7 segundos cada; ao estourar o prazo, responde 504 com mensagem em português. A prova está em `tests/api/roteiros-gerar-route.test.ts` e `tests/lib/ai-gemini.test.ts`. Para caber no prazo, a geração se limita a cinco dias por viagem.
 - **RNF07.4** — A rota consome o limite `roteiro-ia` (10 por usuário por hora) depois da validação do pedido e antes de chamar o provedor, provado por `tests/api/roteiros-gerar-route.test.ts`. Fica parcial porque a função do banco que conta as requisições aceita a janela de tempo informada por quem chama: trocando a janela, um usuário autenticado zera o próprio contador. A correção cabe à plataforma, na migration `plataforma_rate_limit`.
 - **RNF07.5** — A central existe só para solicitações de seguidor (RF13.2), sem contador de não lidas, e não foi medida.

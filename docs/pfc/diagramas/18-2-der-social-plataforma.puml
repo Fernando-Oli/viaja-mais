@@ -62,6 +62,22 @@ entity "post_tag_recusas" as post_tag_recusas {
   UNIQUE (author_id, tagged_id)
 }
 
+entity "post_likes" as post_likes {
+  *post_id : uuid <<PK, FK>>
+  *user_id : uuid <<PK, FK>>
+  --
+  created_at : timestamptz
+}
+
+entity "post_comments" as post_comments {
+  *id : uuid <<PK>>
+  --
+  post_id : uuid <<FK>>
+  author_id : uuid <<FK>>
+  body : text (1 a 500)
+  created_at : timestamptz
+}
+
 entity "fotos_a_remover" as fotos_a_remover {
   *caminho : text <<PK>>
   --
@@ -88,6 +104,10 @@ profiles ||--o{ post_tag_recusas : "autor"
 profiles ||--o{ post_tag_recusas : "marcado"
 posts |o..o{ post_tag_recusas
 trips |o..o{ post_tag_recusas
+posts ||--o{ post_likes
+profiles ||--o{ post_likes : "curtiu"
+posts ||--o{ post_comments
+profiles ||--o{ post_comments : "comentou"
 profiles ||..o{ rate_limits
 
 note bottom of fotos_a_remover

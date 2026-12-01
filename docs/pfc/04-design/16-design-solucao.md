@@ -16,7 +16,7 @@ O primeiro bloco reúne as viagens, objeto central do sistema. Nova viagem ofere
 
 Ao lado das viagens ficam as visões gerais, que juntam os dados de todas as viagens do usuário: Agenda, Finanças, Reservas e Lugares. Elas existem porque o usuário nem sempre entra pensando em uma viagem: às vezes quer saber quanto já gastou ou o que tem marcado para amanhã. A partir de Reservas, ele chega à busca de voos e hotéis, que é prévia.
 
-O segundo bloco é a rede social. A tela Feed ainda mostra uma lista com dados de exemplo, marcada como prévia, porque o feed das pessoas seguidas (RF09.8) não foi implementado. O botão Criar, porém, grava a publicação e leva ao detalhe dela. A pesquisa leva ao perfil de outro viajante, com as abas Publicações e Marcações e as listas de seguidores e seguindo.
+O segundo bloco é a rede social. O Feed mostra as publicações de quem a pessoa segue e, depois delas, sugestões de perfis públicos. Cada publicação tem o coração para curtir e o total de comentários, que leva ao detalhe, onde se comenta. O botão Criar grava a publicação e leva ao detalhe dela. A pesquisa leva ao perfil de outro viajante, com as abas Publicações e Marcações e as listas de seguidores e seguindo.
 
 O terceiro bloco é a conta: Meu perfil e a edição de nome, nome de usuário, biografia, foto e visibilidade; Notificações, que hoje mostra só as solicitações para seguir, com aprovar e recusar; e Configurações, com a troca de senha. Nenhuma ação destrutiva ocorre sem confirmação, e o retorno de cada ação aparece como aviso na própria tela.
 
@@ -25,7 +25,6 @@ A tabela separa as telas que são apenas prévia visual, sem gravação nem inte
 | Tela | Endereço | O que é prévia |
 |---|---|---|
 | Voos e hotéis | `/dashboard/reservar/voos` e `/hoteis` | Busca e compra, sem fornecedor nem cobrança |
-| Feed | `/feed` | Lista de publicações (RF09.8 e RF09.11) |
 
 ### 16.2 Protótipos
 
@@ -48,8 +47,8 @@ A tabela relaciona as áreas das telas aos grupos de requisitos e indica a situa
 | Autenticação e conta | RF01, RF02 | Implementada |
 | Viagens, itinerário, reservas e lugares | RF03, RF05, RF07, RF08, RF11 | Implementada |
 | Grupo e finanças | RF04, RF06 | Implementada |
-| Pesquisa, perfis, seguir e publicações | RF09, RF13 | Implementada, exceto a lista do feed |
-| Curtidas e comentários | RF10 | Não implementada |
+| Pesquisa, perfis, seguir, publicações e feed | RF09, RF13 | Implementada |
+| Curtidas e comentários | RF10 | Implementada |
 | Roteiro por IA | RF12 | Implementada |
 | Compra de voos e hotéis | Sem requisito no catálogo | Prévia visual |
 
