@@ -28,7 +28,8 @@ import type { SupabaseClient } from "@supabase/supabase-js"
  *   recusa (por viagem ou por post), como o trigger.
  * - **funções**: `pode_ver_rede`, `social_meu_post_da_viagem`,
  *   `social_membros_marcaveis`, `social_recusas_da_viagem`,
- *   `social_recusas_do_post`, `consumir_limite`.
+ *   `social_recusas_do_post`, `consumir_limite`, `social_feed_seguindo` e
+ *   `social_feed_sugestoes`.
  *
  * O construtor de consultas aceita o que as libs usam: `select` (com embed de
  * um nível, `alias:tabela!fk(colunas)`), `insert`, `update`, `delete`, `eq`,
@@ -173,6 +174,37 @@ export class BancoFalso {
     if (autor === this.sessao) return true
     if (this.perfil(autor)?.is_public === true) return true
     return this.segue.has(`${this.sessao}->${autor}`)
+  }
+
+  /**
+   * `social_feed_seguindo` e `social_feed_sugestoes` (migration
+   * 20261201105817): a regra no WHERE, a policy de SELECT de `posts` por cima
+   * (security invoker), a ordem `(created_at desc, id desc)`, o cursor e o
+   * limite entre 1 e 50. Devolve só `(id, created_at)`.
+   */
+  private feed(seguindo: boolean, args: Record<string, unknown>): Linha[] {
+    if (!this.sessao) return []
+    const segue = (autor: unknown) => this.segue.has(`${this.sessao}->${autor}`)
+    const antesEm = args.antes_em == null ? null : String(args.antes_em)
+    const antesId = args.antes_id == null ? null : String(args.antes_id)
+    const limite = Math.min(Math.max(Number(args.limite ?? 13), 1), 50)
+    return this.tabelas.posts
+      .filter((p) =>
+        seguindo
+          ? p.author_id === this.sessao || segue(p.author_id)
+          : p.author_id !== this.sessao && this.perfil(p.author_id)?.is_public === true && !segue(p.author_id),
+      )
+      .filter((p) => this.visivel("posts", p))
+      .filter((p) => {
+        if (antesEm === null) return true
+        const momento = String(p.created_at)
+        return momento < antesEm || (momento === antesEm && antesId !== null && String(p.id) < antesId)
+      })
+      .sort((a, b) =>
+        a.created_at === b.created_at ? (String(a.id) < String(b.id) ? 1 : -1) : String(a.created_at) < String(b.created_at) ? 1 : -1,
+      )
+      .slice(0, limite)
+      .map((p) => ({ id: p.id, created_at: p.created_at }))
   }
 
   private visivel(tabela: string, linha: Linha): boolean {
@@ -422,6 +454,9 @@ export class BancoFalso {
       }
       case "consumir_limite":
         return { data: [this.limite], error: null }
+      case "social_feed_seguindo":
+      case "social_feed_sugestoes":
+        return { data: this.feed(nome === "social_feed_seguindo", args), error: null }
       default:
         throw new Error(`função desconhecida no banco falso: ${nome}`)
     }

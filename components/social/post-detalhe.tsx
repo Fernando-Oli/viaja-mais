@@ -25,7 +25,7 @@ import {
 
 /**
  * O detalhe de um post (/feed/<id>), no visual do post da prévia do Fernando
- * (components/prototipo/feed-exemplo.tsx): autor com foto e link ao perfil,
+ * (a prévia do feed, substituída pelo feed real na S07-M-feed): autor com foto e link ao perfil,
  * carrossel das fotos (ou o grafismo da marca, `CapaViagem` com `semente = id`,
  * no post de viagem sem fotos), legenda, quem foi marcado e a data.
  *
