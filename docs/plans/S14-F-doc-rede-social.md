@@ -10,7 +10,7 @@ secoes_doc: ["00", 5, 6, 7, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25]
 branch: docs/S14-F-doc-rede-social
 tipo: [documentacao]
 depende_de: [S07-M-feed, S08-M-curtir-comentar]
-status: em-desenvolvimento
+status: concluido
 ---
 # Documento com o feed, as curtidas e os comentários
 
@@ -129,3 +129,4 @@ Obrigatórios pelo tipo (`documentacao`):
   - a última.
 - **"prévia" ligada ao feed:** só sobra como histórico, no balanço da seção 6, na
   22.1 e na linha 3.15 do histórico de versões.
+- **Integração:** entrou na `main` em 01/12/2026, pelo PR #98.

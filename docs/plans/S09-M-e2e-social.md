@@ -10,7 +10,7 @@ secoes_doc: [24]
 branch: feat/S09-M-e2e-social
 tipo: [tela]
 depende_de: []
-status: backlog
+status: concluido
 ---
 # E2E do fluxo social
 
@@ -53,3 +53,7 @@ critério combinado depois que já existe código para defender deixa de ser cri
 - [ ] Saida dos testes
 - [ ] Screenshot ou gravação do fluxo (se houver tela)
 - [ ] Delta de cobertura (se mexeu em `lib/`)
+
+## Encerramento
+
+O plano não chegou a ser preenchido. O fluxo social ficou coberto de ponta a ponta pelos specs que cada atividade escreveu: `e2e/rede-social.spec.ts`, `seguir.spec.ts`, `solicitacoes.spec.ts`, `pesquisa.spec.ts`, `listas.spec.ts`, `posts.spec.ts`, `marcacoes.spec.ts`, `feed.spec.ts` e `curtir-comentar.spec.ts`, que rodam na esteira em computador e celular. Plano encerrado em 01/12/2026, na conferência do quadro, sem trabalho novo.

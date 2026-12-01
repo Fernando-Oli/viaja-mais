@@ -10,7 +10,7 @@ secoes_doc: []
 branch: fix/S14-F-fonte-local
 tipo: [correcao-de-bug, infra]
 depende_de: []
-status: em-desenvolvimento
+status: concluido
 ---
 # Fonte no repositório, sem download do Google no build
 
@@ -118,3 +118,4 @@ Obrigatórios pelo tipo (`correcao-de-bug`):
 - **E2E:** fumaça, acessibilidade e CSP, no computador e no celular. Passaram 26 casos.
 - **Fonte:** `InstrumentSans[wdth,wght].ttf` do `google/fonts`, reduzida com o
   fontTools 4.64 para 489 glifos, com eixo de peso de 400 a 600. Ficou com 42 KB.
+- **Integração:** entrou na `main` em 01/12/2026, pelo PR #99.
