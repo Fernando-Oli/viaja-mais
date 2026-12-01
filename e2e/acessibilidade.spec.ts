@@ -92,7 +92,7 @@ test("telas novas da Avori: landing, criar viagem, prévias e compra", async ({ 
     ["/dashboard/trips/criar", "criar viagem: escolha", "Como você quer criar a viagem?"],
     ["/dashboard/trips/criar/ia", "criar viagem com a Avori", "Nova viagem com a Avori"],
     ["/dashboard/trips/new", "criar viagem do meu jeito", "Criar do meu jeito"],
-    ["/feed", "feed (prévia)", "Feed"],
+    ["/feed", "feed", "Feed"],
     ["/dashboard/bookings", "reservas com a busca", "Reservas"],
     ["/dashboard/reservar/voos", "voos (prévia)", "Voos para Lisboa"],
     ["/dashboard/reservar/hoteis", "hotéis (prévia)", "Hotéis em Lisboa"],

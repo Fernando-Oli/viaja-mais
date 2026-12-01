@@ -866,6 +866,20 @@ export type Database = {
       pode_acessar_despesa: { Args: { expense_uuid: string }; Returns: boolean }
       pode_editar_despesa: { Args: { expense_uuid: string }; Returns: boolean }
       pode_ver_rede: { Args: { perfil: string }; Returns: boolean }
+      social_feed_seguindo: {
+        Args: { antes_em?: string; antes_id?: string; limite?: number }
+        Returns: {
+          created_at: string
+          id: string
+        }[]
+      }
+      social_feed_sugestoes: {
+        Args: { antes_em?: string; antes_id?: string; limite?: number }
+        Returns: {
+          created_at: string
+          id: string
+        }[]
+      }
       social_fotos_do_post_validas: {
         Args: { autor: string; fotos: string[] }
         Returns: boolean
