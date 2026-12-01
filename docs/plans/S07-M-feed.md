@@ -10,7 +10,7 @@ secoes_doc: [14, 22, 24]
 branch: feat/S07-M-feed
 tipo: [migration, rls, route-handler, tela]
 depende_de: []
-status: em-desenvolvimento
+status: concluido
 ---
 # Feed com paginação por cursor
 
@@ -294,3 +294,4 @@ Obrigatórios pelo tipo (`migration`, `rls`, `route-handler`, `tela`):
 - **Produção:** depois do merge, a migration `20261201105817_social_feed.sql` precisa
   ser aplicada à mão no SQL Editor, como as outras. Sem ela, `/api/social/feed`
   responde 500.
+- **Integração:** entrou na `main` em 01/12/2026, pelo PR #96.

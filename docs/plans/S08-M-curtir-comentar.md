@@ -10,7 +10,7 @@ secoes_doc: [13, 14, 22, 24, 25]
 branch: feat/S08-M-curtir-comentar
 tipo: [migration, rls, route-handler, tela]
 depende_de: [S07-M-feed]
-status: em-desenvolvimento
+status: concluido
 ---
 # Curtir e comentar
 
@@ -400,3 +400,4 @@ Obrigatórios pelo tipo (`migration`, `rls`, `route-handler`, `tela`):
 - **Produção:** depois do merge, a migration `20261201113859_social_curtidas_comentarios.sql`
   precisa ser aplicada à mão no SQL Editor, depois da do feed. Sem ela, o feed e o
   detalhe respondem 500, porque `PostVisto` passa a contar as interações.
+- **Integração:** entrou na `main` em 01/12/2026, pelo PR #97.

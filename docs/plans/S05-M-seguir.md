@@ -10,7 +10,7 @@ secoes_doc: [14, 22.1, 25]
 branch: feat/S05-M-seguir
 tipo: [migration, route-handler, tela, documentacao]
 depende_de: [S05-M-busca-pessoas, S04-M-foto-privada]
-status: em-desenvolvimento
+status: concluido
 ---
 # Perfil de outra pessoa, com seguir e deixar de seguir
 
@@ -319,3 +319,7 @@ Pré-requisito: `npm run setup` nesta branch e `npm run dev`.
 - [ ] Revisão adversarial independente (agente `seguranca`), em duas rodadas: a primeira sobre a
   atividade inteira, e a segunda sobre as correções. Cada achado foi reproduzido antes de ser
   aceito.
+
+## Encerramento
+
+O PR #43 foi fechado sem merge em 12/11/2026. O commit `fd7346a`, que traz seguir e deixar de seguir, chegou à `main` pelo PR #46 (S05-M-listas), e RF09.1 a RF09.6 constam como implementados e testados na seção 14. Plano encerrado em 01/12/2026, na conferência do quadro.
