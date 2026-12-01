@@ -348,7 +348,11 @@ export default async function TripDetailPage({
                         </Link>
                       </Button>
                       <Button asChild className="bg-citrico text-grafite hover:bg-citrico/90">
-                        <Link href="/dashboard/reservar/voos">Buscar voos e hotéis</Link>
+                        <Link
+                          href={`/dashboard/bookings?${new URLSearchParams({ destino: trip.destination, ida: trip.start_date, volta: trip.end_date })}`}
+                        >
+                          Buscar voos e hotéis
+                        </Link>
                       </Button>
                     </div>
                   </div>

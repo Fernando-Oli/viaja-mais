@@ -6,9 +6,17 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Plane, Hotel, Car, Calendar, MapPin } from "lucide-react"
 import { LIMITE_LISTAGEM } from "@/lib/listagem"
-import { BuscaReserva } from "@/components/prototipo/compra/busca-reserva"
+import { PlanejarReservas } from "@/components/reservas/planejar-reservas"
 
-export default async function BookingsPage() {
+/** Valor único da URL: `?destino=a&destino=b` chega como lista e não vale. */
+const unico = (valor?: string | string[]) => (typeof valor === "string" ? valor : undefined)
+
+export default async function BookingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ destino?: string | string[]; ida?: string | string[]; volta?: string | string[] }>
+}) {
+  const { destino, ida, volta } = await searchParams
   const supabase = await createClient()
 
   const {
@@ -66,7 +74,7 @@ export default async function BookingsPage() {
         <p className="mt-1 text-muted-foreground">Busque voos e hotéis, e veja tudo o que o grupo já reservou.</p>
       </div>
 
-      <BuscaReserva />
+      <PlanejarReservas inicial={{ destino: unico(destino), ida: unico(ida), volta: unico(volta) }} />
 
       {/* Quick Stats */}
       <div className="grid gap-4 md:grid-cols-4">

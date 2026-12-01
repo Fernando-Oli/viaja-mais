@@ -8,13 +8,11 @@ import { test } from "./fixtures/contas"
  * terminado em 0000 mostra o pagamento recusado.
  */
 
-test("passagens: da busca em Reservas até a confirmação, marcada como prévia", async ({ dona }) => {
+test("passagens: da busca até a confirmação, marcada como prévia", async ({ dona }) => {
   const { page } = dona
-  await page.goto("/dashboard/bookings")
-
-  const busca = page.getByRole("region", { name: "Buscar voos e hotéis" })
-  await busca.getByRole("button", { name: "Buscar voos" }).click()
-  await page.waitForURL("/dashboard/reservar/voos")
+  // A busca simulada de Reservas saiu (agora são links para os sites das
+  // empresas); a prévia continua no ar e se abre pela URL.
+  await page.goto("/dashboard/reservar/voos")
   await expect(page.getByRole("note").filter({ hasText: "Prévia" }).first()).toBeVisible()
 
   await page.getByRole("button", { name: "Selecionar" }).first().click()
