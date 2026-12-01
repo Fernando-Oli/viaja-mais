@@ -33,7 +33,7 @@ docs/                plano do semestre, planos de atividade, evidências, este d
 - `lib/authz/`: a autorização de viagem, em um único arquivo, `trip.ts`.
 - `lib/schemas/`: os esquemas zod de cada recurso, compartilhados entre formulário e rota.
 - `lib/finance/`, `lib/lugares/` e `lib/trips/`: regras puras de cada domínio, testadas sem banco nem navegador.
-- `lib/social/`: as regras e consultas da rede social, como perfil visto, marcações, posts e fotos.
+- `lib/social/`: as regras e consultas da rede social, como perfil visto, marcações, posts, fotos, feed, curtidas e comentários.
 - `lib/seguranca/`: política de senha, limite de requisições e política de segurança de conteúdo.
 - `lib/supabase/`: os quatro clientes do banco; `admin.ts` é o único módulo que lê a chave de serviço.
 - `lib/env.ts` e `lib/http.ts`: variáveis de ambiente validadas com zod na inicialização e o contrato de erro HTTP.

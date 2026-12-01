@@ -18,6 +18,8 @@ rectangle "Viaja Mais" {
   usecase "UC30 Publicar viagem" as UC30
   usecase "UC31 Abrir, editar ou excluir publicação" as UC31
   usecase "UC32 Remover a própria marcação" as UC32
+  usecase "UC33 Ver o feed" as UC33
+  usecase "UC34 Curtir e comentar publicação" as UC34
 }
 
 Viajante --> UC23
@@ -29,6 +31,8 @@ Viajante --> UC28
 Viajante --> UC29
 Viajante --> UC31
 Viajante --> UC32
+Viajante --> UC33
+Viajante --> UC34
 
 Membro --> UC30
 @enduml

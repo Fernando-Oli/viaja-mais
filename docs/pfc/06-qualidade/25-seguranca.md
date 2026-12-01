@@ -48,7 +48,7 @@ Cada raia é um ponto onde a requisição pode ser recusada. O proxy barra quem 
 
 As notas à direita mostram a resposta de cada recusa. A ordem não é arbitrária: autorização antes da validação faz com que quem não participa receba 403 sem saber se o corpo estava certo. Escolhemos 403, e não 404, para a viagem alheia, porque distinguir os dois casos exigiria uma consulta que revelaria se a viagem existe.
 
-No banco, as 18 tabelas têm RLS ligada e ao menos uma política. Isso é conferido a cada execução da suíte de banco pelo teste `00-estrutura`, que falha se uma tabela nova nascer sem RLS ou sem política. As funções de participação usadas pelas políticas respondem apenas sobre o usuário da sessão e não podem ser executadas por visitante (`06-plataforma-convite`).
+No banco, as 20 tabelas têm RLS ligada e ao menos uma política. Isso é conferido a cada execução da suíte de banco pelo teste `00-estrutura`, que falha se uma tabela nova nascer sem RLS ou sem política. As funções de participação usadas pelas políticas respondem apenas sobre o usuário da sessão e não podem ser executadas por visitante (`06-plataforma-convite`).
 
 | Tabela ou recurso | Regra de acesso | Onde é imposta | Teste que prova |
 |---|---|---|---|
@@ -61,15 +61,16 @@ No banco, as 18 tabelas têm RLS ligada e ao menos uma política. Isso é confer
 | `place_reviews` | Autenticado lê; avalia quem salvou o lugar numa viagem sua; autor edita | Rota e RLS | `07-avaliacoes` e mutação |
 | `profiles` | Autenticado lê os dados básicos; cada um altera o próprio, nas colunas previstas | RLS e grant por coluna | `04-social`, `11-exigir-username` |
 | `follows` | Estado inicial decidido pelo banco; o dono do perfil resolve as solicitações | RLS e trigger | `04-social`, `09-solicitacoes`, `10-listas` |
-| `posts` | Lê quem pode ver a rede do autor | RLS | `12-trip-posts` |
+| `posts` | Lê quem pode ver a rede do autor, também pelo feed | RLS | `12-trip-posts`, `18-feed` |
 | `post_tags`, `post_tag_recusas` | Só a autora marca; perfil privado só por quem tem vínculo; recusa vale para sempre | RLS e função do banco | `17-post-tags` |
+| `post_likes`, `post_comments` | Lê, curte e comenta quem vê a publicação; cada um remove a própria curtida e o próprio comentário, e a autora da publicação remove os comentários feitos nela | Rota e RLS, com grant por coluna | `19-curtidas-comentarios` |
 | `search_history` | Só o próprio usuário | RLS | `08-historico-pesquisa` |
 | `rate_limits` | Ninguém, apenas a função de contagem | RLS que nega tudo e grant revogado | `12-rate-limit` |
 | Buckets `avatars` e `capas-posts` | Nenhum usuário lê ou grava; só a rota, por link temporário | Storage sem política e rota | `05-avatares`, `12-trip-posts` |
 
-A suíte de isolamento usa usuários reais do seed, autenticados pelo Auth local, e prova as duas direções: o que o usuário pode fazer e o que não pode. São 475 testes. Para as políticas mais sensíveis, aplicamos ainda o teste de mutação (seção 24.1): a política é sabotada no banco local e algum teste precisa falhar.
+A suíte de isolamento usa usuários reais do seed, autenticados pelo Auth local, e prova as duas direções: o que o usuário pode fazer e o que não pode. São 503 testes. Para as políticas mais sensíveis, aplicamos ainda o teste de mutação (seção 24.1): a política é sabotada no banco local e algum teste precisa falhar.
 
-A chave de serviço do Supabase ignora toda a RLS. Só o módulo `lib/supabase/admin.ts` a lê, e ele lança erro se for executado no navegador. Ela é usada em 16 rotas de servidor e num módulo auxiliar delas, sempre depois de a rota decidir que o usuário pode agir, e apenas para três coisas:
+A chave de serviço do Supabase ignora toda a RLS. Só o módulo `lib/supabase/admin.ts` a lê, e ele lança erro se for executado no navegador. Ela é usada em 18 rotas de servidor e num módulo auxiliar delas, sempre depois de a rota decidir que o usuário pode agir, e apenas para três coisas:
 
 - enviar o convite pela API administrativa do Auth;
 - gravar, apagar e assinar links temporários nos buckets privados de fotos;
@@ -127,7 +128,7 @@ Probabilidade e impacto são estimativas qualitativas da equipe. A situação é
 | R02 | Membro vira dono ou entra sem convite (A01) | Média | Alto | Políticas herdadas removidas; grant por coluna | `13-participante`: 17 de 30 casos falhavam antes, 30 de 30 depois | Mitigado |
 | R03 | Membro altera despesa ou parte alheia (A01) | Média | Alto | Só autor ou dono escreve; parte só de membro | `13-participante`, `02-rateio` | Parcial |
 | R04 | Funções do banco revelam participação de terceiros (A01) | Baixa | Médio | Respondem só sobre a sessão; visitante sem execução | `06-plataforma-convite`, `04-social` | Mitigado |
-| R05 | Perfil privado exposto por publicação ou marcação (A01) | Média | Médio | Visibilidade pela rede; marcação exige vínculo | `12-trip-posts`, `17-post-tags` | Mitigado |
+| R05 | Perfil privado exposto por publicação ou marcação (A01) | Média | Médio | Visibilidade pela rede; marcação exige vínculo | `12-trip-posts`, `17-post-tags`, `18-feed`, `19-curtidas-comentarios` | Mitigado |
 | R06 | Uso indevido da chave de serviço (A01) | Baixa | Alto | Um módulo, só no servidor, três usos | `tests/lib/supabase-admin.test.ts` | Parcial |
 | R07 | Tráfego interceptado ou rebaixado a HTTP (A02) | Baixa | Alto | HTTPS, HSTS e promoção de requisições inseguras | `next.config.mjs`, `csp.test` | Mitigado |
 | R08 | Link de foto vira acesso permanente (A02) | Média | Médio | Bucket privado, link de 10 min, sem cache | `05-avatares` e mutação | Mitigado |
@@ -147,6 +148,7 @@ Probabilidade e impacto são estimativas qualitativas da equipe. A situação é
 | R22 | Titular não consegue eliminar os próprios dados (LGPD) | Alta | Médio | Cascata no banco | `04-social`, exclusão de conta | Em aberto |
 | R23 | Convidado se inclui na viagem com papel de dono (A01) | Baixa | Médio | Política de inclusão só aceita o papel de membro | `06-plataforma-convite` | Mitigado |
 | R24 | Instrução maliciosa no pedido à IA ou resposta fora do formato (LLM01) | Média | Baixo | Pedido enviado como dado; resposta validada por esquema e revisada pela pessoa antes de gravar | `ai-gemini.test`, `ai-roteiro.test`, `roteiro-ia.spec` | Mitigado |
+| R25 | Comentários em massa numa publicação (A04) | Média | Baixo | Só quem vê a publicação comenta; texto de até 500 caracteres; a autora remove comentários | `19-curtidas-comentarios`, `social-comentarios-route` | Parcial |
 
 O que falta em cada risco parcial:
 
@@ -158,6 +160,7 @@ O que falta em cada risco parcial:
 - **R18.** O limite de tentativas de login em produção é o do provedor, configurado fora do repositório. O envio de e-mail usa o servidor padrão do Supabase, com cota baixa por hora.
 - **R20.** As migrations são aplicadas manualmente em produção. Nada prova automaticamente que o banco publicado está igual ao do repositório.
 - **R21.** Os erros são registrados com `console.error`, sem estrutura (RNF05.5 planejado).
+- **R25.** Curtir e comentar não têm limite de frequência. Uma conta que vê a publicação pode enchê-la de comentários, e a autora precisa removê-los um a um. O limite por usuário da RNE-044 cobre só as ações que têm custo ou avisam outra pessoa.
 
 O R23 foi encontrado na revisão feita para esta seção, pela leitura das migrations. A política de inclusão em `trip_members` exigia convite pendente para o e-mail da sessão, mas não restringia o papel informado. Um teste com dois usuários confirmou a falha: o convidado se incluía como dono, e a rota, que lê o papel nessa tabela, passaria a aceitá-lo como dono.
 

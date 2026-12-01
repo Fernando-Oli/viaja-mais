@@ -65,7 +65,7 @@ Ainda na Figura 17.3, o Membro registra despesas com rateio (UC19) e participa d
 
 ![Figura 17.4 — Casos de uso da rede social](../diagramas/17-4-uc-rede-social.png)
 
-Na Figura 17.4, quase todos os casos são do Viajante: buscar pessoas, ver perfis, seguir, responder solicitações, ver e podar a própria rede (UC23 a UC28), criar, editar e excluir publicações e remover uma marcação feita por outra pessoa (UC29, UC31 e UC32). Publicar viagem (UC30) é do Membro, porque só quem participa de uma viagem pode publicá-la.
+Na Figura 17.4, quase todos os casos são do Viajante: buscar pessoas, ver perfis, seguir, responder solicitações, ver e podar a própria rede (UC23 a UC28), criar, editar e excluir publicações e remover uma marcação feita por outra pessoa (UC29, UC31 e UC32). Publicar viagem (UC30) é do Membro, porque só quem participa de uma viagem pode publicá-la. Ver o feed (UC33) e curtir e comentar (UC34) também são do Viajante, e valem só para as publicações que ele pode ver.
 
 A separação entre Membro e Dono não é apenas conceitual. Ela corresponde às duas funções de autorização do servidor, `exigirMembro` e `exigirDono`, em `lib/authz/trip.ts`, e às políticas de RLS do banco. Montar o itinerário, por exemplo, é trabalho do grupo, e a rota exige só participação; editar título e datas da viagem exige ser o dono.
 
@@ -107,8 +107,10 @@ A tabela liga cada caso de uso aos requisitos funcionais da seção 14 que ele r
 | UC30 | Publicar viagem | Membro | RF09.7, RF09.13 |
 | UC31 | Abrir, editar ou excluir publicação | Viajante | RF09.13, RF09.17 |
 | UC32 | Remover a própria marcação | Viajante | RF09.14 |
+| UC33 | Ver o feed | Viajante | RF09.8, RF09.11 |
+| UC34 | Curtir e comentar publicação | Viajante | RF10.1, RF10.2, RF10.3, RF10.4 |
 
-Ficam fora dos diagramas, por não estarem implementados: a lista do feed e as sugestões (RF09.8 e RF09.11), que hoje são prévia; curtidas e comentários (RF10); a saída voluntária da viagem (RF04.8), que não tem tela; a escolha de quem pagou a despesa (RF06.8), que o banco suporta mas o formulário não oferece; a quitação de parcela (RF06.12); e a compra de voos e hotéis, que é prévia e não tem requisito no catálogo.
+Ficam fora dos diagramas, por não estarem implementados: a saída voluntária da viagem (RF04.8), que não tem tela; a escolha de quem pagou a despesa (RF06.8), que o banco suporta mas o formulário não oferece; a quitação de parcela (RF06.12); e a compra de voos e hotéis, que é prévia e não tem requisito no catálogo.
 
 #### Fluxo das operações
 

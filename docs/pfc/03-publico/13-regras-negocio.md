@@ -59,7 +59,7 @@ As regras estão agrupadas por tema, e por isso a numeração não é contínua 
 | RNE-031 | Visibilidade da rede | As listas de seguidores e de seguidos mostram só vínculos aprovados e seguem a visibilidade do perfil; os contadores são sempre visíveis. | RF02.8, RF09.6 |
 | RNE-032 | Composição da publicação | Uma publicação tem de uma a três fotos, legenda opcional e até 20 pessoas marcadas. Só a publicação de viagem pode não ter foto. | RF09.7, RF09.15 |
 | RNE-023 | Publicação de viagem sem dados financeiros | Só participante publica a viagem, e a publicação copia título, destino, datas, capa e os itens de roteiro escolhidos; nunca despesas, orçamento, moeda, preços ou os demais participantes. | RF09.7 |
-| RNE-033 | Visibilidade e autoria da publicação | A publicação segue a visibilidade do perfil do autor, e só o autor a exclui. | RF09.8, RF09.11, RF09.16, RF09.17 |
+| RNE-033 | Visibilidade e autoria da publicação | A publicação segue a visibilidade do perfil do autor, e só o autor a exclui. As curtidas e os comentários seguem a publicação: só quem a vê os lê, curte ou comenta. | RF09.8, RF09.11, RF09.16, RF09.17, RF10.1, RF10.3 |
 | RNE-034 | Marcação de pessoas | O autor não marca a si mesmo; perfil privado só é marcado por quem ele segue ou por colega da mesma viagem. Ser marcado não dá acesso à publicação. | RF09.13, RF09.14 |
 | RNE-035 | Recusa de marcação | Quem remove a própria marcação não pode mais ser marcado por aquele autor, em nenhuma publicação. Quando é o autor quem desmarca, não há recusa. | RF09.13, RF09.14 |
 | RNE-036 | Histórico de pesquisa privado | O histórico guarda até 15 perfis abertos pela pesquisa, descarta os de mais de 30 dias, é visível só ao dono e não avisa a pessoa pesquisada. | RF09.12 |

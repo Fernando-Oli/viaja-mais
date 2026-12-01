@@ -1,6 +1,6 @@
 ## 22 Implementação por Camadas do Sistema
 
-Esta seção descreve como cada camada foi efetivamente implementada na versão avaliada, a da branch `main`. Tratamos primeiro a interface, depois o servidor, com o catálogo das 41 rotas e os diagramas de sequência dos padrões que elas seguem, e por fim o caminho completo do usuário até o dado. Desde 13/11/2026 a interface exibe o nome Avori, identidade visual do produto; o projeto continua sendo o Viaja Mais.
+Esta seção descreve como cada camada foi efetivamente implementada na versão avaliada, a da branch `main`. Tratamos primeiro a interface, depois o servidor, com o catálogo das 45 rotas e os diagramas de sequência dos padrões que elas seguem, e por fim o caminho completo do usuário até o dado. Desde 13/11/2026 a interface exibe o nome Avori, identidade visual do produto; o projeto continua sendo o Viaja Mais.
 
 ### 22.1 Frontend
 
@@ -20,8 +20,8 @@ As telas se dividem em uma área pública, com a página inicial e a autenticaç
 | Lugares e avaliações | `/dashboard/trips/[id]/places`, `/dashboard/places` | RF08.1 a RF08.4, RF08.6; RF11.1 a RF11.3 |
 | Financeiro | `/dashboard/trips/[id]/expenses/new`, `.../expenses/[expenseId]/edit`, `/dashboard/trips/[id]/acerto`, `/dashboard/finances` | RF06.1 a RF06.3, RF06.5, RF06.9 a RF06.13 |
 | Perfil e conta | `/dashboard/perfil`, `/dashboard/perfil/editar`, `/dashboard/settings` | RF01.8; RF02.1, RF02.2, RF02.5 a RF02.7 |
-| Rede social | `/u/[username]`, `/u/[username]/seguidores`, `/u/[username]/seguindo`, `/pesquisar`, `/notificacoes`, `/feed/[postId]` | RF02.8; RF09.1 a RF09.7, RF09.9, RF09.10, RF09.12 a RF09.17; RF13.2, RF13.4 |
-| Prévias visuais | `/feed`, `/dashboard/reservar/voos`, `/dashboard/reservar/hoteis` | nenhum requisito atendido |
+| Rede social | `/feed`, `/feed/[postId]`, `/u/[username]`, `/u/[username]/seguidores`, `/u/[username]/seguindo`, `/pesquisar`, `/notificacoes` | RF02.8; RF09.1 a RF09.17; RF10.1 a RF10.4; RF13.2, RF13.4 |
+| Prévias visuais | `/dashboard/reservar/voos`, `/dashboard/reservar/hoteis` | nenhum requisito atendido |
 
 A tela central é o detalhe da viagem, que reúne capa, resumo, membros e as abas Itinerário, Despesas, Lugares e Reservas. As ações de concluir, reabrir e excluir atividade, excluir reserva e marcar lugar como visitado não têm tela própria: ficam nos componentes de lista de cada aba (`itinerary-list.tsx`, `booking-list.tsx`, `place-list.tsx`). O botão de publicar a viagem na rede social também fica nessa tela.
 
@@ -54,11 +54,11 @@ O teste `e2e/acessibilidade.spec.ts` passa as telas principais pelo axe-core com
 
 #### O que é apenas prévia
 
-Três telas têm o desenho final, mas funcionam com dados de exemplo e não gravam nada: o feed e a compra de voos e de hotéis. Cada uma exibe o selo "Prévia com dados de exemplo". Não existe integração com fornecedor de passagens no código, e o feed (RF09.8) continua não iniciado na seção 14.
+Duas telas têm o desenho final, mas funcionam com dados de exemplo e não gravam nada: a compra de voos e a de hotéis. Cada uma exibe o selo "Prévia com dados de exemplo". Não existe integração com fornecedor de passagens no código. O feed, que também era prévia, passou a ler as publicações reais em 01/12.
 
 ### 22.2 Backend
 
-O servidor é formado por 41 route handlers em `app/api/**`, com 69 operações HTTP no total. Route handler é o arquivo `route.ts` que o Next.js expõe como endpoint e que exporta uma função por método. Não há servidor separado: as rotas rodam no mesmo projeto Next.js, publicado na Vercel, e falam com o Supabase.
+O servidor é formado por 45 route handlers em `app/api/**`, com 75 operações HTTP no total. Route handler é o arquivo `route.ts` que o Next.js expõe como endpoint e que exporta uma função por método. Não há servidor separado: as rotas rodam no mesmo projeto Next.js, publicado na Vercel, e falam com o Supabase.
 
 #### Padrão único das rotas
 
@@ -95,7 +95,7 @@ As rotas de post usam ainda `lib/social/post-http.ts`, que acrescenta um campo `
 
 #### Catálogo das rotas
 
-As tabelas a seguir listam as 41 rotas por domínio. A coluna Figura indica o diagrama de sequência que descreve o padrão da rota. Todas, exceto a de recusar convite, têm teste de integração em `tests/api/` ou `tests/lib/`.
+As tabelas a seguir listam as 45 rotas por domínio. A coluna Figura indica o diagrama de sequência que descreve o padrão da rota. Todas, exceto a de recusar convite, têm teste de integração em `tests/api/` ou `tests/lib/`.
 
 **Tabela 22.1 — Autenticação e convites**
 
@@ -152,6 +152,10 @@ As tabelas a seguir listam as 41 rotas por domínio. A coluna Figura indica o di
 | `/api/social/marcacoes/[postId]` | DELETE | só a própria marca | UUID | RF09.14 | 22.4 |
 | `/api/social/posts` | POST | sessão com username; limite de envios | `novoPostSchema` e bytes das fotos | RF09.13, RF09.15 | 22.5 |
 | `/api/social/posts/[postId]` | GET, PATCH, DELETE | GET: `pode_ver_rede`; PATCH e DELETE: só a autora | `postIdSchema`, `editarPostSchema` | RF09.13, RF09.15, RF09.17 | 22.5 |
+| `/api/social/posts/[postId]/curtida` | POST, DELETE | `pode_ver_rede` do autor; só a própria curtida | `postIdSchema` | RF10.1, RF10.2 | 22.4 |
+| `/api/social/posts/[postId]/comentarios` | GET, POST | `pode_ver_rede` do autor; POST com username | `postIdSchema`, `comentarioSchema` e cursor | RF10.3 | 22.4 |
+| `/api/social/posts/[postId]/comentarios/[comentarioId]` | DELETE | autor do comentário ou da publicação | UUID | RF10.4 | 22.4 |
+| `/api/social/feed` | GET | sessão; o feed é sempre o da sessão | `secao` e cursor | RF09.8, RF09.11, RNF07.2 | 22.4 |
 | `/api/social/viagens/[tripId]/post` | GET, POST, PATCH, DELETE | `exigirMembro` e username; DELETE só a autora | `pedidoPostSchema` | RF09.7, RF09.13 | 22.5 |
 | `/api/social/viagens/[tripId]/post/fotos` | PUT | `exigirMembro`; limite de envios | bytes das fotos e regeração | RF09.7, RNF02.8 | 22.5 |
 
@@ -187,9 +191,9 @@ O módulo `lib/supabase/` tem quatro clientes. `server.ts` cria o cliente da ses
 
 Usamos a chave em três casos: enviar o e-mail de convite pela API administrativa do Supabase Auth, que a exige; gravar, apagar ou assinar fotos nos buckets privados do Storage, que não têm política para usuário; e esvaziar `fotos_a_remover`, a fila de fotos órfãs. É a única tabela tocada com essa chave, e nenhum usuário pode lê-la ou gravá-la; o tipo do cliente em `lib/social/fila-fotos.ts` só aceita o nome dela.
 
-Abaixo das rotas está o banco, com 22 migrations e 18 tabelas. As políticas de RLS repetem as regras das rotas: convidar exige ser dono nos dois lugares, ler dados de viagem exige participar, e `trip_members_insert` só aceita a própria pessoa com convite pendente.
+Abaixo das rotas está o banco, com 24 migrations e 20 tabelas. As políticas de RLS repetem as regras das rotas: convidar exige ser dono nos dois lugares, ler dados de viagem exige participar, e `trip_members_insert` só aceita a própria pessoa com convite pendente.
 
-Funções SQL como `is_trip_member`, `pode_ver_rede` e `consumir_limite` concentram as regras que as políticas compartilham. Gatilhos garantem invariantes que nenhuma rota pode pular, como a soma das partes de uma despesa e o estado inicial de um pedido para seguir.
+Funções SQL como `is_trip_member`, `pode_ver_rede` e `consumir_limite` concentram as regras que as políticas compartilham. As listas do feed e as contagens de curtidas e comentários também vêm de funções, `social_feed_seguindo`, `social_feed_sugestoes` e `social_interacoes_dos_posts`, que rodam com as permissões de quem consulta: a RLS vale dentro delas, e cada página custa uma chamada, não uma por publicação. Gatilhos garantem invariantes que nenhuma rota pode pular, como a soma das partes de uma despesa e o estado inicial de um pedido para seguir.
 
 #### Diagramas de sequência
 
@@ -268,6 +272,8 @@ O erro percorre o caminho inverso com o mesmo contrato. A rota converte qualquer
 | Seguir e aprovar | `/u/[username]`, `/notificacoes` | `.../seguir`, `/api/social/solicitacoes` | `follows` | `seguir.spec.ts`, `solicitacoes.spec.ts` |
 | Foto de perfil | `/dashboard/perfil/editar` | `/api/social/perfil/foto` | `profiles` e Storage | `foto-perfil.spec.ts` |
 | Criar post com fotos | `/feed`, `/feed/[postId]` | `/api/social/posts`, `.../posts/[postId]` | `posts`, `post_tags` e Storage | `posts.spec.ts` |
+| Ver o feed e as sugestões | `/feed` | `/api/social/feed` | `posts`, `follows` | `feed.spec.ts` |
+| Curtir e comentar | `/feed`, `/feed/[postId]` | `.../curtida`, `.../comentarios`, `.../comentarios/[comentarioId]` | `post_likes`, `post_comments` | `curtir-comentar.spec.ts` |
 | Montar viagem com a Avori | `/dashboard/trips/criar/ia` | `/api/roteiros/gerar`, `/api/trips`, `.../itinerary` | `trips`, `trip_members`, `itinerary_items` | `roteiro-ia.spec.ts` |
 | Publicar viagem | detalhe da viagem | `/api/social/viagens/[tripId]/post` | `posts`, `post_tags` | `marcacoes.spec.ts` (pela API) e `jornada-completa.spec.ts` (até o diálogo) |
 
