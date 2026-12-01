@@ -14,7 +14,9 @@ O status registra o estado verificado no repositório em 01/12/2026, e não inte
 
 A integração contínua confere o primeiro critério: o processo falha se um requisito marcado como implementado não tiver teste vinculado. Ela não confere se o teste exercita o comportamento descrito; isso foi feito na conferência de 22/11/2026, requisito a requisito.
 
-Na conferência, quando o requisito é uma ação do usuário e a tela existe sem teste que a exercite, o status passou a parcial, critério que o catálogo já aplicava ao RF03.3 e ao RF03.4. Sete requisitos mudaram: RF01.2, RF01.7, RF01.8, RF02.3, RF04.7, RF04.8 e RF09.7. Em 01/12/2026, com o feed (RF09.8 e RF09.11) e as curtidas e os comentários (RF10.1 a RF10.4), 63 dos 97 requisitos funcionais estavam implementados, 30 parciais e 4 não iniciados. Ainda em 01/12/2026, os links de voos, hotéis e restaurantes (RF07.8 e RF08.7) elevam o total para 99 requisitos, com 65 implementados.
+Na conferência, quando o requisito é uma ação do usuário e a tela existe sem teste que a exercite, o status passou a parcial, critério que o catálogo já aplicava ao RF03.3 e ao RF03.4. Sete requisitos mudaram: RF01.2, RF01.7, RF01.8, RF02.3, RF04.7, RF04.8 e RF09.7.
+
+Em 01/12/2026, com o feed (RF09.8 e RF09.11) e as curtidas e os comentários (RF10.1 a RF10.4), 63 dos 97 requisitos funcionais estavam implementados, 30 parciais e 4 não iniciados. Ainda em 01/12/2026, os links de voos, hotéis e restaurantes (RF07.8 e RF08.7) elevam o total para 99 requisitos, com 65 implementados. No mesmo dia, a lista de restaurantes do Google (RF08.8) e os preços de voos e hotéis (RF07.9) dentro do painel elevam o total para 101 requisitos, com 67 implementados.
 
 ### 14.2 Autenticação e Acesso (RF01)
 
@@ -162,13 +164,15 @@ Na conferência, quando o requisito é uma ação do usuário e a tela existe se
 | RF07.6 | O usuário deve poder excluir reserva | Implementado | Média | — |
 | RF07.7 | O usuário deve poder visualizar todas as reservas | Parcial | Alta | — |
 | RF07.8 | O usuário deve poder abrir a busca de voos e de hotéis nos sites de companhias e agências, com o trecho e as datas já preenchidos | Implementado | Média | — |
+| RF07.9 | O usuário deve poder consultar, dentro da Avori, preços de voos e de hotéis para o trecho, as datas e o número de pessoas informados | Implementado | Média | — |
 
 **Detalhamento:**
 
 - **RF07.1, RF07.5 e RF07.6** — Criar, editar e excluir passam por rotas restritas aos participantes. O teste ponta a ponta cria uma reserva de voo pela aba Reservas da viagem, a edita e a exclui.
 - **RF07.2 a RF07.4** — Hotel, carro e atividade usam o mesmo formulário e a mesma rota, mas nenhum teste cria reserva desses tipos.
 - **RF07.7** — A listagem por viagem é testada; a tela geral de reservas, não.
-- **RF07.8** — O painel de Reservas (`components/reservas/planejar-reservas.tsx`) monta, em `lib/reservas/links.ts`, o endereço de busca já preenchido no Google Flights, Skyscanner, Decolar, Azul e LATAM (voos) e no Booking.com, Airbnb e Expedia (hotéis), em nova aba. A Avori não vende, não reserva e não consulta preço: o valor e a compra acontecem no site da empresa. O botão "Buscar voos e hotéis" da viagem abre o painel com o destino e as datas dela. Os endereços de busca são públicos, sem chave e sem custo; a consulta de preço por API fica para depois da entrega (seção 26), porque a API de voos da Amadeus foi desativada em 17/07/2026 e as demais exigem contrato ou faturamento. Os testes de unidade conferem cada endereço, e o ponta a ponta confere o painel e os atributos de nova aba, sem clicar nos links.
+- **RF07.8** — O painel de Reservas (`components/reservas/planejar-reservas.tsx`) monta, em `lib/reservas/links.ts`, o endereço de busca já preenchido no Google Flights, Skyscanner, Decolar, Azul e LATAM (voos) e no Booking.com, Airbnb e Expedia (hotéis), em nova aba. A Avori não vende e não reserva: a compra acontece no site da empresa. O botão "Buscar voos e hotéis" da viagem abre o painel com o destino e as datas dela. Os endereços de busca são públicos, sem chave e sem custo. Os testes de unidade conferem cada endereço, e o ponta a ponta confere o painel e os atributos de nova aba, sem clicar nos links.
+- **RF07.9** — No mesmo painel, o botão "Ver preços" mostra até seis voos do Google Flights (companhia, horários, duração, paradas e preço total) ou seis hotéis do Google Hotels (categoria, nota, diária e total), pela rota `POST /api/reservas/precos`. A rota consulta a SerpApi, que devolve em JSON o que o Google mostra: o Google não oferece API de voos nem de hotéis para desenvolvedores, e a API da Amadeus foi desativada em 17/07/2026. A solução é provisória, porque a SerpApi obtém os dados raspando a página do Google, o que os termos do Google não autorizam; se a consulta cair, os links do RF07.8 continuam no painel. A rota exige sessão, valida o pedido com zod (sigla de aeroporto, datas e de 1 a 9 pessoas), limita a 20 consultas por usuário por hora, guarda a chave só no servidor (`SERPAPI_API_KEY`) e não grava nada. Sem a chave, responde 503 e o painel segue só com os links. Os testes de integração cobrem 200, 401, 400, 429, 502, 503 e 504 e provam que a chave não aparece na resposta nem no log; o ponta a ponta confere a tela com a rota respondida pelo teste e o caminho real sem chave.
 - **Compra simulada** — As telas de compra de passagens e de hospedagem com cartão (`/dashboard/reservar/*`) continuam como prévias com dados de exemplo, fora da navegação, e não atendem a nenhum requisito deste grupo.
 
 ### 14.9 Lugares e Mapas (RF08)
@@ -182,12 +186,14 @@ Na conferência, quando o requisito é uma ação do usuário e a tela existe se
 | RF08.5 | O usuário deve poder visualizar lugares no mapa | Parcial | Média | — |
 | RF08.6 | O usuário deve poder excluir lugares salvos | Implementado | Média | — |
 | RF08.7 | O usuário deve poder abrir recomendações de restaurantes do destino, por tipo, em serviços de avaliação | Implementado | Média | — |
+| RF08.8 | O usuário deve poder ver, dentro da Avori, restaurantes do destino com nota, número de avaliações, faixa de preço e endereço vindos do Google Maps | Implementado | Média | — |
 
 **Detalhamento:**
 
 - **RF08.4 e RF08.6** — O teste ponta a ponta marca um lugar como visitado, confirma que o estado persiste após recarregar a página, desmarca e exclui o lugar.
 - **RF08.1, RF08.2, RF08.3 e RF08.5** — Dependem do componente de busca do Google Maps, que não carrega com a chave usada nos testes. Salvar e anotar têm a rota testada, mas não a tela.
-- **RF08.7** — Na aba Restaurantes do painel de Reservas, a pessoa informa o destino e escolhe um tipo (mais bem avaliados, comida típica, frutos do mar, vegetariano, bom e barato, romântico, grupos grandes ou café da manhã); a Avori abre em nova aba a busca no Google Maps, no TripAdvisor e no Google. Não usa a API de lugares do Google, que exige conta de faturamento, e nada passa pelo nosso servidor.
+- **RF08.7** — Na aba Restaurantes do painel de Reservas, a pessoa informa o destino e escolhe um tipo (mais bem avaliados, comida típica, frutos do mar, vegetariano, bom e barato, romântico, grupos grandes ou café da manhã); a Avori abre em nova aba a busca no Google Maps, no TripAdvisor e no Google. Esses links não usam chave e nada passa pelo nosso servidor.
+- **RF08.8** — Na mesma aba, o botão "Ver restaurantes no Google" consulta a Places API (New) pelo navegador, com a chave do Maps que o app já usa (`lib/lugares/places-navegador.ts`), e mostra até oito restaurantes com nota, número de avaliações, faixa de preço e endereço, cada um com link para a página dele no Google Maps e a atribuição "Google Maps" exigida pela política do Google. A busca é cobrada por chamada (SKU Text Search Enterprise, com mil buscas grátis por mês), então só sai no clique, pede só oito campos, sem fotos nem avaliações escritas, e a mesma busca não é repetida durante a visita. Nada é gravado: a política do Google proíbe guardar nome, endereço e avaliação fora dos serviços dele. Os testes de unidade e de componente conferem a conversão, os estados e a atribuição; o ponta a ponta troca o Maps JavaScript por um dublê, sem tráfego para o Google, e confere que digitar não gera busca.
 
 ### 14.10 Rede Social (RF09)
 

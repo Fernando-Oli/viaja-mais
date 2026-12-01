@@ -13,16 +13,22 @@ import {
   type LinksDaBusca,
 } from "@/lib/reservas/links"
 import { cn } from "@/lib/utils"
+import { RestaurantesGoogle } from "@/components/reservas/restaurantes-google"
+import { PrecosDeHoteis, PrecosDeVoos } from "@/components/reservas/precos-google"
 
 /**
  * Painel de Reservas: monta a busca de voos, hotéis e restaurantes e leva a
- * pessoa ao site de cada empresa, em nova aba. A Avori não vende, não reserva
- * e não consulta preço: o preço e a compra acontecem no site de destino. Os
- * links aparecem conforme os campos são preenchidos, sem botão de busca e sem
- * nenhuma requisição.
+ * pessoa ao site de cada empresa, em nova aba. A Avori não vende e não
+ * reserva: a compra acontece no site de destino. Os links aparecem conforme
+ * os campos são preenchidos, sem botão de busca e sem nenhuma requisição.
+ * Acima deles, os preços do Google Flights e do Google Hotels (RF07.9) e os
+ * restaurantes do Google (RF08.8) só são consultados no clique, porque cada
+ * busca é cobrada.
  *
  * @RF07.8 abrir a busca de voos e hotéis nos sites das empresas
+ * @RF07.9 consultar preços de voos e hotéis dentro da Avori
  * @RF08.7 abrir recomendações de restaurantes do destino
+ * @RF08.8 ver restaurantes do destino com nota e faixa de preço do Google
  */
 
 type Aba = "voos" | "hoteis" | "restaurantes"
@@ -90,7 +96,7 @@ export function PlanejarReservas({ inicial = {} }: { inicial?: BuscaInicial }) {
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7">
         <div className="space-y-1">
           <h2 className="text-2xl font-semibold leading-tight md:text-[28px]">Compare voos, hotéis e restaurantes.</h2>
-          <p className="text-sm">A Avori abre o site de cada empresa com a busca já preenchida. O preço e a compra são lá.</p>
+          <p className="text-sm">A Avori mostra os preços do Google e abre o site de cada empresa com a busca já preenchida. A compra é lá.</p>
         </div>
 
         <div role="tablist" aria-label="O que buscar" className="flex flex-wrap gap-2">
@@ -238,6 +244,12 @@ export function PlanejarReservas({ inicial = {} }: { inicial?: BuscaInicial }) {
               </Campo>
             </div>
           ) : null}
+
+          {aba === "voos" && !resultado.erro ? (
+            <PrecosDeVoos voo={voo} linkGoogle={resultado.links.find((l) => l.id === "google-voos")?.url} />
+          ) : null}
+          {aba === "hoteis" && !resultado.erro ? <PrecosDeHoteis hotel={hotel} /> : null}
+          {aba === "restaurantes" ? <RestaurantesGoogle destino={restaurante.destino} tipo={restaurante.tipo} /> : null}
 
           <div role="region" aria-label={titulo} className="space-y-3 rounded-2xl bg-card p-4 text-foreground md:p-5">
             <h3 className="text-base font-semibold">{titulo}</h3>

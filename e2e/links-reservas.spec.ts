@@ -19,9 +19,9 @@ test("Reservas: voos, hotéis e restaurantes levam à busca preenchida de cada e
 
   const painel = page.getByRole("region", { name: "Planejar voos, hotéis e restaurantes" })
   await expect(painel).toBeVisible()
-  // A promessa antiga ("sem sair da Avori") era falsa: o painel diz onde o preço está.
-  await expect(painel).not.toContainText("sem sair da Avori")
-  await expect(painel).toContainText("O preço e a compra são lá")
+  // A promessa antiga ("reserve sem sair da Avori") era falsa: o painel diz onde a compra acontece.
+  await expect(painel).not.toContainText("reserve sem sair da Avori")
+  await expect(painel).toContainText("A compra é lá")
 
   // --- Voos ---
   await painel.getByLabel("De", { exact: true }).fill("São Paulo (GRU)")

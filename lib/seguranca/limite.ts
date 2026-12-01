@@ -35,6 +35,8 @@ export type RegraLimite = {
  * - `seguir` gera notificação para a outra pessoa.
  * - `roteiro-ia` é para `/api/roteiros/gerar` (S10-M), que custa dinheiro por
  *   chamada.
+ * - `precos` é para `/api/reservas/precos` (S14-F-consulta-google): cada busca
+ *   gasta uma das buscas do plano da SerpApi.
  */
 export const LIMITES = {
   convite: { chave: "convite", maximo: 10, janelaSegundos: 600 },
@@ -42,6 +44,7 @@ export const LIMITES = {
   fotoPerfil: { chave: "foto-perfil", maximo: 10, janelaSegundos: 600 },
   seguir: { chave: "seguir", maximo: 30, janelaSegundos: 60 },
   roteiroIa: { chave: "roteiro-ia", maximo: 10, janelaSegundos: 3600 },
+  precos: { chave: "precos", maximo: 20, janelaSegundos: 3600 },
 } as const satisfies Record<string, RegraLimite>
 
 export const limiteExcedido = (retryAfter: number) =>
