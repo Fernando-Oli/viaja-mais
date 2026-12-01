@@ -92,12 +92,14 @@ export function faixaDePreco(nivel: string | null | undefined): FaixaDePreco | n
 const umaCasa = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const inteiro = new Intl.NumberFormat("pt-BR")
 
-function nota(valor: number | null | undefined): string | null {
+/** Nota de 1 a 5 com uma casa, "4,6"; fora disso, nada. Também usada pelos hotéis. */
+export function formatarNota(valor: number | null | undefined): string | null {
   if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 1 || valor > 5) return null
   return umaCasa.format(valor)
 }
 
-function avaliacoes(valor: number | null | undefined): string | null {
+/** "1.234 avaliações", "1 avaliação"; zero ou fracionário, nada. */
+export function formatarAvaliacoes(valor: number | null | undefined): string | null {
   if (typeof valor !== "number" || !Number.isInteger(valor) || valor < 1) return null
   return `${inteiro.format(valor)} ${valor === 1 ? "avaliação" : "avaliações"}`
 }
@@ -128,8 +130,8 @@ export function lugaresDoGoogle(places: PlaceDoGoogle[]): LugarDoGoogle[] {
         id,
         nome,
         endereco: p.formattedAddress?.trim() || null,
-        nota: nota(p.rating),
-        avaliacoes: avaliacoes(p.userRatingCount),
+        nota: formatarNota(p.rating),
+        avaliacoes: formatarAvaliacoes(p.userRatingCount),
         preco: faixaDePreco(p.priceLevel),
         fechadoTemporariamente: p.businessStatus === "CLOSED_TEMPORARILY",
         url: urlDoLugar(id, nome, p.googleMapsURI),

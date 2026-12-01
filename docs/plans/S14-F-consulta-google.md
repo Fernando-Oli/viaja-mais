@@ -10,7 +10,7 @@ secoes_doc: [14]
 branch: feat/S14-F-consulta-google
 tipo: [tela, regra-de-negocio, route-handler, seguranca]
 depende_de: [S14-F-links-reservas]
-status: em-desenvolvimento
+status: em-revisao
 ---
 # Restaurantes do Google e preços de voos e hotéis dentro da Avori
 
@@ -151,14 +151,14 @@ Obrigatórios pelo tipo (`tela`, `regra-de-negocio`, `route-handler`, `seguranca
   - trocar o tipo esconde a lista da busca anterior, e a resposta atrasada da busca
     anterior não aparece na nova;
   - a atribuição "Google Maps" com `translate="no"`.
-- [ ] **Unidade em `tests/lib/reservas-precos.test.ts`:**
+- [x] **Unidade em `tests/lib/reservas-precos.test.ts` e `tests/lib/reservas-serpapi.test.ts`:**
   - os parâmetros de ida e volta e os de só ida;
   - item da resposta com campo faltando ou com tipo errado descartado sem derrubar
     os outros;
   - logo e imagem só com `https://`;
   - resposta sem `best_flights` e sem `properties`;
   - cobertura ≥70% nos arquivos novos de `lib/`.
-- [ ] **Integração em `tests/api/reservas-precos-route.test.ts`:**
+- [x] **Integração em `tests/api/reservas-precos-route.test.ts`:**
   - **200** com voos e com hotéis;
   - **401** sem sessão, sem chamar a SerpApi;
   - **400** com payload inválido (campo a mais, sigla com 4 letras, data que não
@@ -169,17 +169,17 @@ Obrigatórios pelo tipo (`tela`, `regra-de-negocio`, `route-handler`, `seguranca
   - **504** no prazo.
   - Não há caminho 403, porque a consulta não é de recurso de ninguém (o mesmo caso
     de `/api/roteiros/gerar`).
-- [ ] **Segurança:**
+- [x] **Segurança:**
   - a chave nunca aparece no corpo da resposta nem no log, nem quando a SerpApi
     devolve erro;
   - o corpo do pedido não chega à SerpApi sem passar pelo zod;
   - o `.strict()` recusa o campo `api_key` no corpo.
-- [ ] **E2E em `e2e/consulta-google.spec.ts`**, no computador e no celular, com
+- [x] **E2E em `e2e/consulta-google.spec.ts`**, no computador e no celular, com
   captura em `docs/pfc/evidencias/S14-F-consulta-google-*.png`. Sem tráfego real
   para o Google nem para a SerpApi:
   - o Maps JavaScript é trocado por um dublê;
   - `/api/reservas/precos` é respondida pelo teste.
-- [ ] `e2e/links-reservas.spec.ts` e `e2e/acessibilidade.spec.ts` continuam verdes.
+- [x] `e2e/links-reservas.spec.ts` e `e2e/acessibilidade.spec.ts` continuam verdes.
 
 **Roteiro de teste manual**
 
@@ -208,7 +208,7 @@ Obrigatórios pelo tipo (`tela`, `regra-de-negocio`, `route-handler`, `seguranca
 
 ## 5. O que validar
 
-- [ ] Nenhuma escrita no banco. Nada do Google nem da SerpApi é gravado.
+- [x] Nenhuma escrita no banco. Nada do Google nem da SerpApi é gravado.
 - [x] A busca no Google só sai no clique. Digitar destino, trocar tipo ou trocar data
   não gera chamada paga.
 - [x] `Place.searchByText` pede só os oito campos do passo 2: sem fotos, sem
@@ -216,26 +216,26 @@ Obrigatórios pelo tipo (`tela`, `regra-de-negocio`, `route-handler`, `seguranca
 - [x] A lista de restaurantes mostra "Google Maps" conforme a política de atribuição,
   e cada restaurante leva ao `googleMapsURI` em nova aba com
   `rel="noopener noreferrer"`.
-- [ ] `SERPAPI_API_KEY` só existe em `lib/env.ts` (servidor), sem `NEXT_PUBLIC_`. Um
+- [x] `SERPAPI_API_KEY` só existe em `lib/env.ts` (servidor), sem `NEXT_PUBLIC_`. Um
   `grep` no `.next/static` depois do build não acha a variável.
-- [ ] `POST /api/reservas/precos`:
+- [x] `POST /api/reservas/precos`:
   - sem sessão responde 401;
   - com corpo inválido responde 400 sem gastar tentativa;
   - na 21ª consulta da hora responde 429;
   - nenhum desses três chama a SerpApi.
-- [ ] O corpo vai para a SerpApi campo a campo, do resultado do zod, montado por
+- [x] O corpo vai para a SerpApi campo a campo, do resultado do zod, montado por
   `URLSearchParams`.
-- [ ] Erro da SerpApi nunca vira 500 nem expõe a mensagem dela ou a URL com a chave.
-- [ ] O painel diz de onde vem o preço ("Google Flights", "Google Hotels") e que ele
+- [x] Erro da SerpApi nunca vira 500 nem expõe a mensagem dela ou a URL com a chave.
+- [x] O painel diz de onde vem o preço ("Google Flights", "Google Hotels") e que ele
   pode mudar no site da empresa. A Avori não diz que vende nem que reserva.
-- [ ] Sem a chave da SerpApi, ou com ela recusada, o painel funciona só com os links.
-- [ ] `npm run pfc:rastreabilidade:check` e `npm run pfc:check` sem bloqueio novo.
+- [x] Sem a chave da SerpApi, ou com ela recusada, o painel funciona só com os links.
+- [x] `npm run pfc:rastreabilidade:check` e `npm run pfc:check` sem bloqueio novo.
 
 ## 6. Evidência
 
-- [ ] Saída dos testes
-- [ ] Capturas das três abas com a lista, no computador e no celular
-- [ ] Cobertura dos arquivos novos de `lib/`
+- [x] Saída dos testes
+- [x] Capturas das três abas com a lista, no computador e no celular
+- [x] Cobertura dos arquivos novos de `lib/`
 - [ ] Conferência com as chaves reais, feita pelo Fernando: uma busca de
   restaurantes, uma de voos e uma de hotéis
 
@@ -272,4 +272,39 @@ Obrigatórios pelo tipo (`tela`, `regra-de-negocio`, `route-handler`, `seguranca
     caracteres.
 - **Falta, com a chave real:** uma busca de verdade. O E2E não fala com o Google.
 
-**Leva 2 — preços pela SerpApi:** a fazer.
+**Leva 2 — preços pela SerpApi (01/12/2026)**
+
+- **Unidade, integração e componente:**
+  - 79 casos em `reservas-precos`, `reservas-serpapi`, `reservas-precos-route` e
+    `precos-google`.
+  - Cobertura: `app/api/reservas/precos/route.ts` e `lib/schemas/precos.ts` com
+    100%; `lib/reservas/serpapi.ts` com 100% de linhas e 95,2% de desvios;
+    `lib/reservas/precos.ts` com 97,9% de linhas e 98,1% de desvios.
+  - Suíte inteira do Vitest: 1.893 testes, com cobertura total de 96,6% de linhas.
+- **A chave não vaza:**
+  - os testes provam que ela não aparece no corpo da resposta nem no log, inclusive
+    quando a SerpApi devolve a chave na mensagem de erro e quando a rede falha com a
+    URL na mensagem;
+  - um build com `SERPAPI_API_KEY` preenchida com um valor falso não tem o valor em
+    nenhum arquivo de `.next`. No bundle do navegador só aparece o nome da variável,
+    dentro do schema de `lib/env.ts`, como já acontecia com `GEMINI_API_KEY`.
+- **E2E** contra `npm run start` com o Supabase local, no computador e no celular:
+  - `consulta-google` com 8 casos: os 4 de restaurantes, o de voos e hotéis com a
+    rota respondida pelo teste, e o 503 da rota de verdade sem chave;
+  - `links-reservas` e `acessibilidade` também passaram.
+  - Na primeira rodada, 4 casos estouraram o tempo no login ou ao abrir a página. Na
+    segunda rodada só dos que falharam, os 4 passaram. Foi lentidão do ambiente
+    local, não do código.
+  - Capturas em `docs/pfc/evidencias/S14-F-consulta-google-{voos,hoteis}-*.png`.
+- **Ajustes no caminho:**
+  - o subtítulo do painel passou a dizer que a Avori mostra os preços do Google e
+    que a compra é no site da empresa;
+  - `formatarNota` e `formatarAvaliacoes` saíram de `lib/lugares/google.ts` para
+    servir também aos hotéis.
+- **Seção 14:** RF07.9 entrou no catálogo, e o texto do RF07.8 não diz mais que a
+  consulta de preço fica para depois da entrega. São 101 requisitos, com 67
+  implementados. `pfc:rastreabilidade:check` deu 144, 95 e 99, sem inconsistência;
+  `pfc:check` sem bloqueio.
+- **Falta, com a chave real:** conferir uma busca de voos e uma de hotéis. A
+  conferência da chave pelo assistente foi barrada pela permissão do ambiente, porque
+  lê o `.env.local`; fica com o Fernando.

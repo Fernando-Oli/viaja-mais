@@ -16,7 +16,7 @@ A integração contínua confere o primeiro critério: o processo falha se um re
 
 Na conferência, quando o requisito é uma ação do usuário e a tela existe sem teste que a exercite, o status passou a parcial, critério que o catálogo já aplicava ao RF03.3 e ao RF03.4. Sete requisitos mudaram: RF01.2, RF01.7, RF01.8, RF02.3, RF04.7, RF04.8 e RF09.7.
 
-Em 01/12/2026, com o feed (RF09.8 e RF09.11) e as curtidas e os comentários (RF10.1 a RF10.4), 63 dos 97 requisitos funcionais estavam implementados, 30 parciais e 4 não iniciados. Ainda em 01/12/2026, os links de voos, hotéis e restaurantes (RF07.8 e RF08.7) elevam o total para 99 requisitos, com 65 implementados. No mesmo dia, a lista de restaurantes do Google dentro do painel (RF08.8) eleva o total para 100 requisitos, com 66 implementados.
+Em 01/12/2026, com o feed (RF09.8 e RF09.11) e as curtidas e os comentários (RF10.1 a RF10.4), 63 dos 97 requisitos funcionais estavam implementados, 30 parciais e 4 não iniciados. Ainda em 01/12/2026, os links de voos, hotéis e restaurantes (RF07.8 e RF08.7) elevam o total para 99 requisitos, com 65 implementados. No mesmo dia, a lista de restaurantes do Google (RF08.8) e os preços de voos e hotéis (RF07.9) dentro do painel elevam o total para 101 requisitos, com 67 implementados.
 
 ### 14.2 Autenticação e Acesso (RF01)
 
@@ -164,13 +164,15 @@ Em 01/12/2026, com o feed (RF09.8 e RF09.11) e as curtidas e os comentários (RF
 | RF07.6 | O usuário deve poder excluir reserva | Implementado | Média | — |
 | RF07.7 | O usuário deve poder visualizar todas as reservas | Parcial | Alta | — |
 | RF07.8 | O usuário deve poder abrir a busca de voos e de hotéis nos sites de companhias e agências, com o trecho e as datas já preenchidos | Implementado | Média | — |
+| RF07.9 | O usuário deve poder consultar, dentro da Avori, preços de voos e de hotéis para o trecho, as datas e o número de pessoas informados | Implementado | Média | — |
 
 **Detalhamento:**
 
 - **RF07.1, RF07.5 e RF07.6** — Criar, editar e excluir passam por rotas restritas aos participantes. O teste ponta a ponta cria uma reserva de voo pela aba Reservas da viagem, a edita e a exclui.
 - **RF07.2 a RF07.4** — Hotel, carro e atividade usam o mesmo formulário e a mesma rota, mas nenhum teste cria reserva desses tipos.
 - **RF07.7** — A listagem por viagem é testada; a tela geral de reservas, não.
-- **RF07.8** — O painel de Reservas (`components/reservas/planejar-reservas.tsx`) monta, em `lib/reservas/links.ts`, o endereço de busca já preenchido no Google Flights, Skyscanner, Decolar, Azul e LATAM (voos) e no Booking.com, Airbnb e Expedia (hotéis), em nova aba. A Avori não vende, não reserva e não consulta preço: o valor e a compra acontecem no site da empresa. O botão "Buscar voos e hotéis" da viagem abre o painel com o destino e as datas dela. Os endereços de busca são públicos, sem chave e sem custo; a consulta de preço por API fica para depois da entrega (seção 26), porque a API de voos da Amadeus foi desativada em 17/07/2026 e as demais exigem contrato ou faturamento. Os testes de unidade conferem cada endereço, e o ponta a ponta confere o painel e os atributos de nova aba, sem clicar nos links.
+- **RF07.8** — O painel de Reservas (`components/reservas/planejar-reservas.tsx`) monta, em `lib/reservas/links.ts`, o endereço de busca já preenchido no Google Flights, Skyscanner, Decolar, Azul e LATAM (voos) e no Booking.com, Airbnb e Expedia (hotéis), em nova aba. A Avori não vende e não reserva: a compra acontece no site da empresa. O botão "Buscar voos e hotéis" da viagem abre o painel com o destino e as datas dela. Os endereços de busca são públicos, sem chave e sem custo. Os testes de unidade conferem cada endereço, e o ponta a ponta confere o painel e os atributos de nova aba, sem clicar nos links.
+- **RF07.9** — No mesmo painel, o botão "Ver preços" mostra até seis voos do Google Flights (companhia, horários, duração, paradas e preço total) ou seis hotéis do Google Hotels (categoria, nota, diária e total), pela rota `POST /api/reservas/precos`. A rota consulta a SerpApi, que devolve em JSON o que o Google mostra: o Google não oferece API de voos nem de hotéis para desenvolvedores, e a API da Amadeus foi desativada em 17/07/2026. A solução é provisória, porque a SerpApi obtém os dados raspando a página do Google, o que os termos do Google não autorizam; se a consulta cair, os links do RF07.8 continuam no painel. A rota exige sessão, valida o pedido com zod (sigla de aeroporto, datas e de 1 a 9 pessoas), limita a 20 consultas por usuário por hora, guarda a chave só no servidor (`SERPAPI_API_KEY`) e não grava nada. Sem a chave, responde 503 e o painel segue só com os links. Os testes de integração cobrem 200, 401, 400, 429, 502, 503 e 504 e provam que a chave não aparece na resposta nem no log; o ponta a ponta confere a tela com a rota respondida pelo teste e o caminho real sem chave.
 - **Compra simulada** — As telas de compra de passagens e de hospedagem com cartão (`/dashboard/reservar/*`) continuam como prévias com dados de exemplo, fora da navegação, e não atendem a nenhum requisito deste grupo.
 
 ### 14.9 Lugares e Mapas (RF08)

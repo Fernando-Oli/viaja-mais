@@ -72,6 +72,9 @@ const esquemaServidor = z.object({
   AI_PROVIDER: z.preprocess(vazioComoAusente, z.enum(["fake", "gemini", "anthropic"]).default("fake")),
   GEMINI_API_KEY: opcional,
   ANTHROPIC_API_KEY: opcional,
+  // Preços de voos e hotéis no painel de Reservas (RF07.9). Sem ela, o painel
+  // mostra só os links e a rota de preços responde 503.
+  SERPAPI_API_KEY: opcional,
 })
 
 type EnvServidor = z.infer<typeof esquemaServidor>
@@ -94,6 +97,7 @@ export function envServidor(): EnvServidor {
     AI_PROVIDER: process.env.AI_PROVIDER,
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    SERPAPI_API_KEY: process.env.SERPAPI_API_KEY,
   })
   if (!analise.success) explodir("servidor", analise.error)
 
