@@ -13,16 +13,19 @@ import {
   type LinksDaBusca,
 } from "@/lib/reservas/links"
 import { cn } from "@/lib/utils"
+import { RestaurantesGoogle } from "@/components/reservas/restaurantes-google"
 
 /**
  * Painel de Reservas: monta a busca de voos, hotéis e restaurantes e leva a
- * pessoa ao site de cada empresa, em nova aba. A Avori não vende, não reserva
- * e não consulta preço: o preço e a compra acontecem no site de destino. Os
- * links aparecem conforme os campos são preenchidos, sem botão de busca e sem
- * nenhuma requisição.
+ * pessoa ao site de cada empresa, em nova aba. A Avori não vende e não
+ * reserva: o preço e a compra acontecem no site de destino. Os links aparecem
+ * conforme os campos são preenchidos, sem botão de busca e sem nenhuma
+ * requisição. Na aba Restaurantes, a lista do Google (RF08.8) só é consultada
+ * no clique, porque cada busca é cobrada.
  *
  * @RF07.8 abrir a busca de voos e hotéis nos sites das empresas
  * @RF08.7 abrir recomendações de restaurantes do destino
+ * @RF08.8 ver restaurantes do destino com nota e faixa de preço do Google
  */
 
 type Aba = "voos" | "hoteis" | "restaurantes"
@@ -238,6 +241,8 @@ export function PlanejarReservas({ inicial = {} }: { inicial?: BuscaInicial }) {
               </Campo>
             </div>
           ) : null}
+
+          {aba === "restaurantes" ? <RestaurantesGoogle destino={restaurante.destino} tipo={restaurante.tipo} /> : null}
 
           <div role="region" aria-label={titulo} className="space-y-3 rounded-2xl bg-card p-4 text-foreground md:p-5">
             <h3 className="text-base font-semibold">{titulo}</h3>
