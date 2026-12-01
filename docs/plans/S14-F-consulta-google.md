@@ -305,6 +305,11 @@ Obrigatórios pelo tipo (`tela`, `regra-de-negocio`, `route-handler`, `seguranca
   consulta de preço fica para depois da entrega. São 101 requisitos, com 67
   implementados. `pfc:rastreabilidade:check` deu 144, 95 e 99, sem inconsistência;
   `pfc:check` sem bloqueio.
+- **CI do PR #102:** `places-navegador` comparava a chave do script com o valor do
+  `vitest.setup` (`chave-maps-de-teste`). No CI, a variável já chega como
+  `placeholder-maps-key`, e o setup só preenche quando ela está vazia. O teste
+  passou a comparar com `env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`. A suíte inteira
+  rodou de novo com as variáveis do CI: 1.893 testes passaram.
 - **Falta, com a chave real:** conferir uma busca de voos e uma de hotéis. A
   conferência da chave pelo assistente foi barrada pela permissão do ambiente, porque
   lê o `.env.local`; fica com o Fernando.

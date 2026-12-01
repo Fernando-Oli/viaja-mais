@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { env } from "@/lib/env"
 import { CAMPOS_DO_LUGAR, MAXIMO_DE_RESTAURANTES } from "@/lib/lugares/google"
 import { PRAZO_DO_SCRIPT_MS, buscarLugaresNoGoogle, carregarPlaces, esquecerPlaces } from "@/lib/lugares/places-navegador"
 
@@ -92,7 +93,10 @@ describe("carregarPlaces", () => {
     expect(scripts()).toHaveLength(1)
 
     const src = new URL(scripts()[0].src)
-    expect(src.searchParams.get("key")).toBe("chave-maps-de-teste")
+    // A chave é a do ambiente: o CI define `placeholder-maps-key` antes do
+    // vitest.setup, que só preenche a variável quando ela está vazia.
+    expect(env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY).not.toBe("")
+    expect(src.searchParams.get("key")).toBe(env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY)
     expect(src.searchParams.get("libraries")).toBe("places")
     expect(src.searchParams.get("language")).toBe("pt-BR")
 
